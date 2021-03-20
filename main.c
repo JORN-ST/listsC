@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include "main_sqllite.h"
 
 typedef struct node {
     int val;
@@ -113,10 +114,22 @@ int main()
     head->val = 1;
     head->next = NULL;
 
-    push(head, 123);
-    push(head, 333);
+    push(head, 2);
+    push(head, 3);
+    pushback(&head, (int)(rand()));
 
     print_list(head);
+
+    remove_last((head));
+
+    print_list(head);
+
+    pop(&head);
+
+    print_list(head);
+
+    start_db();
+    down_db();
 
     return 0;
 }

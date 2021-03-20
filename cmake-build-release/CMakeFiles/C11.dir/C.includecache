@@ -1,0 +1,20 @@
+#IncludeRegexLine: ^[ 	]*[#%][ 	]*(include|import)[ 	]*[<"]([^">]+)([">])
+
+#IncludeRegexScan: ^.*$
+
+#IncludeRegexComplain: ^$
+
+#IncludeRegexTransform: 
+
+C:/Users/a-zak/CLionProjects/C11/main_sqllite.c
+stdio.h
+-
+stdlib.h
+-
+main_sqllite.h
+C:/Users/a-zak/CLionProjects/C11/main_sqllite.h
+
+C:/Users/a-zak/CLionProjects/C11/main_sqllite.h
+sqlite3.h
+-
+

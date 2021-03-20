@@ -1,0 +1,1594 @@
+        -:    0:Source:C:/msys64/mingw64/x86_64-w64-mingw32/include/stdio.h
+        -:    0:Graph:C:\Users\a-zak\CLionProjects\C11\cmake-build-debug-coverage\CMakeFiles\C11.dir\main.c.gcno
+        -:    0:Data:C:\Users\a-zak\CLionProjects\C11\cmake-build-debug-coverage\CMakeFiles\C11.dir\main.c.gcda
+        -:    0:Runs:1
+        -:    1:/**
+        -:    2: * This file has no copyright assigned and is placed in the Public Domain.
+        -:    3: * This file is part of the mingw-w64 runtime package.
+        -:    4: * No warranty is given; refer to the file DISCLAIMER.PD within this package.
+        -:    5: */
+        -:    6:#ifndef _INC_STDIO
+        -:    7:#define _INC_STDIO
+        -:    8:
+        -:    9:#include <corecrt_stdio_config.h>
+        -:   10:
+        -:   11:#pragma pack(push,_CRT_PACKING)
+        -:   12:
+        -:   13:#ifdef __cplusplus
+        -:   14:extern "C" {
+        -:   15:#endif
+        -:   16:
+        -:   17:#define BUFSIZ 512
+        -:   18:#define _NFILE _NSTREAM_
+        -:   19:#define _NSTREAM_ 512
+        -:   20:#define _IOB_ENTRIES 20
+        -:   21:#define EOF (-1)
+        -:   22:
+        -:   23:#ifndef _FILE_DEFINED
+        -:   24:  struct _iobuf {
+        -:   25:    char *_ptr;
+        -:   26:    int _cnt;
+        -:   27:    char *_base;
+        -:   28:    int _flag;
+        -:   29:    int _file;
+        -:   30:    int _charbuf;
+        -:   31:    int _bufsiz;
+        -:   32:    char *_tmpfname;
+        -:   33:  };
+        -:   34:  typedef struct _iobuf FILE;
+        -:   35:#define _FILE_DEFINED
+        -:   36:#endif
+        -:   37:
+        -:   38:#ifdef _POSIX_
+        -:   39:#define _P_tmpdir "/"
+        -:   40:#define _wP_tmpdir L"/"
+        -:   41:#else
+        -:   42:#define _P_tmpdir "\\"
+        -:   43:#define _wP_tmpdir L"\\"
+        -:   44:#endif
+        -:   45:
+        -:   46:#define L_tmpnam (sizeof(_P_tmpdir) + 12)
+        -:   47:
+        -:   48:#ifdef _POSIX_
+        -:   49:#define L_ctermid 9
+        -:   50:#define L_cuserid 32
+        -:   51:#endif
+        -:   52:
+        -:   53:#define SEEK_CUR 1
+        -:   54:#define SEEK_END 2
+        -:   55:#define SEEK_SET 0
+        -:   56:
+        -:   57:#define	STDIN_FILENO	0
+        -:   58:#define	STDOUT_FILENO	1
+        -:   59:#define	STDERR_FILENO	2
+        -:   60:
+        -:   61:#define FILENAME_MAX 260
+        -:   62:#define FOPEN_MAX 20
+        -:   63:#define _SYS_OPEN 20
+        -:   64:#define TMP_MAX 32767
+        -:   65:
+        -:   66:#ifndef NULL
+        -:   67:#ifdef __cplusplus
+        -:   68:#ifndef _WIN64
+        -:   69:#define NULL 0
+        -:   70:#else
+        -:   71:#define NULL 0LL
+        -:   72:#endif  /* W64 */
+        -:   73:#else
+        -:   74:#define NULL ((void *)0)
+        -:   75:#endif
+        -:   76:#endif
+        -:   77:
+        -:   78:#include <_mingw_off_t.h>
+        -:   79:
+        -:   80:_CRTIMP FILE *__cdecl __acrt_iob_func(unsigned index);
+        -:   81:#ifndef _STDIO_DEFINED
+        -:   82:#ifdef _WIN64
+        -:   83:  _CRTIMP FILE *__cdecl __iob_func(void);
+        -:   84:#define _iob  __iob_func()
+        -:   85:#else
+        -:   86:#ifdef _MSVCRT_
+        -:   87:extern FILE _iob[];	/* A pointer to an array of FILE */
+        -:   88:#define __iob_func()	(_iob)
+        -:   89:#else
+        -:   90:extern FILE (* __MINGW_IMP_SYMBOL(_iob))[];	/* A pointer to an array of FILE */
+        -:   91:#define __iob_func()	(* __MINGW_IMP_SYMBOL(_iob))
+        -:   92:#define _iob __iob_func()
+        -:   93:#endif
+        -:   94:#endif
+        -:   95:#endif
+        -:   96:
+        -:   97:#ifndef _FPOS_T_DEFINED
+        -:   98:#define _FPOS_T_DEFINED
+        -:   99:#undef _FPOSOFF
+        -:  100:
+        -:  101:#if (!defined(NO_OLDNAMES) || defined(__GNUC__))
+        -:  102:  __MINGW_EXTENSION typedef __int64 fpos_t;
+        -:  103:#define _FPOSOFF(fp) ((long)(fp))
+        -:  104:#else
+        -:  105:  __MINGW_EXTENSION typedef long long fpos_t;
+        -:  106:#define _FPOSOFF(fp) ((long)(fp))
+        -:  107:#endif
+        -:  108:
+        -:  109:#endif
+        -:  110:
+        -:  111:#ifndef _STDSTREAM_DEFINED
+        -:  112:#define _STDSTREAM_DEFINED
+        -:  113:
+        -:  114:#define stdin (__acrt_iob_func(0))
+        -:  115:#define stdout (__acrt_iob_func(1))
+        -:  116:#define stderr (__acrt_iob_func(2))
+        -:  117:#endif
+        -:  118:
+        -:  119:#define _IOREAD 0x0001
+        -:  120:#define _IOWRT 0x0002
+        -:  121:
+        -:  122:#define _IOFBF 0x0000
+        -:  123:#define _IOLBF 0x0040
+        -:  124:#define _IONBF 0x0004
+        -:  125:
+        -:  126:#define _IOMYBUF 0x0008
+        -:  127:#define _IOEOF 0x0010
+        -:  128:#define _IOERR 0x0020
+        -:  129:#define _IOSTRG 0x0040
+        -:  130:#define _IORW 0x0080
+        -:  131:#ifdef _POSIX_
+        -:  132:#define _IOAPPEND 0x0200
+        -:  133:#endif
+        -:  134:
+        -:  135:#define _TWO_DIGIT_EXPONENT 0x1
+        -:  136:
+        -:  137:#if __MINGW_FORTIFY_LEVEL > 0
+        -:  138:__mingw_bos_declare;
+        -:  139:#endif
+        -:  140:
+        -:  141:#ifndef _STDIO_DEFINED
+        -:  142:extern
+        -:  143:  __attribute__((__format__ (gnu_scanf, 2, 3))) __MINGW_ATTRIB_NONNULL(2)
+        -:  144:  int __cdecl __mingw_sscanf(const char * __restrict__ _Src,const char * __restrict__ _Format,...);
+        -:  145:extern
+        -:  146:  __attribute__((__format__ (gnu_scanf, 2, 0))) __MINGW_ATTRIB_NONNULL(2)
+        -:  147:  int __cdecl __mingw_vsscanf (const char * __restrict__ _Str,const char * __restrict__ Format,va_list argp);
+        -:  148:extern
+        -:  149:  __attribute__((__format__ (gnu_scanf, 1, 2))) __MINGW_ATTRIB_NONNULL(1)
+        -:  150:  int __cdecl __mingw_scanf(const char * __restrict__ _Format,...);
+        -:  151:extern
+        -:  152:  __attribute__((__format__ (gnu_scanf, 1, 0))) __MINGW_ATTRIB_NONNULL(1)
+        -:  153:  int __cdecl __mingw_vscanf(const char * __restrict__ Format, va_list argp);
+        -:  154:extern
+        -:  155:  __attribute__((__format__ (gnu_scanf, 2, 3))) __MINGW_ATTRIB_NONNULL(2)
+        -:  156:  int __cdecl __mingw_fscanf(FILE * __restrict__ _File,const char * __restrict__ _Format,...);
+        -:  157:extern
+        -:  158:  __attribute__((__format__ (gnu_scanf, 2, 0))) __MINGW_ATTRIB_NONNULL(2)
+        -:  159:  int __cdecl __mingw_vfscanf (FILE * __restrict__ fp, const char * __restrict__ Format,va_list argp);
+        -:  160:
+        -:  161:extern
+        -:  162:  __attribute__((__format__ (gnu_printf, 3, 0))) __MINGW_ATTRIB_NONNULL(3)
+        -:  163:  int __cdecl __mingw_vsnprintf(char * __restrict__ _DstBuf,size_t _MaxCount,const char * __restrict__ _Format,
+        -:  164:                               va_list _ArgList);
+        -:  165:extern
+        -:  166:  __attribute__((__format__ (gnu_printf, 3, 4))) __MINGW_ATTRIB_NONNULL(3)
+        -:  167:  int __cdecl __mingw_snprintf(char * __restrict__ s, size_t n, const char * __restrict__  format, ...);
+        -:  168:extern
+        -:  169:  __attribute__((__format__ (gnu_printf, 1, 2))) __MINGW_ATTRIB_NONNULL(1)
+        -:  170:  int __cdecl __mingw_printf(const char * __restrict__ , ... ) __MINGW_NOTHROW;
+        -:  171:extern
+        -:  172:  __attribute__((__format__ (gnu_printf, 1, 0))) __MINGW_ATTRIB_NONNULL(1)
+        -:  173:  int __cdecl __mingw_vprintf (const char * __restrict__ , va_list) __MINGW_NOTHROW;
+        -:  174:extern
+        -:  175:  __attribute__((__format__ (gnu_printf, 2, 3))) __MINGW_ATTRIB_NONNULL(2)
+        -:  176:  int __cdecl __mingw_fprintf (FILE * __restrict__ , const char * __restrict__ , ...) __MINGW_NOTHROW;
+        -:  177:extern
+        -:  178:  __attribute__((__format__ (gnu_printf, 2, 0))) __MINGW_ATTRIB_NONNULL(2)
+        -:  179:  int __cdecl __mingw_vfprintf (FILE * __restrict__ , const char * __restrict__ , va_list) __MINGW_NOTHROW;
+        -:  180:extern
+        -:  181:  __attribute__((__format__ (gnu_printf, 2, 3))) __MINGW_ATTRIB_NONNULL(2)
+        -:  182:  int __cdecl __mingw_sprintf (char * __restrict__ , const char * __restrict__ , ...) __MINGW_NOTHROW;
+        -:  183:extern
+        -:  184:  __attribute__((__format__ (gnu_printf, 2, 0))) __MINGW_ATTRIB_NONNULL(2)
+        -:  185:  int __cdecl __mingw_vsprintf (char * __restrict__ , const char * __restrict__ , va_list) __MINGW_NOTHROW;
+        -:  186:extern
+        -:  187:  __attribute__((__format__ (gnu_printf, 2, 3))) __attribute__((nonnull (1,2)))
+        -:  188:  int __cdecl __mingw_asprintf(char ** __restrict__ , const char * __restrict__ , ...) __MINGW_NOTHROW;
+        -:  189:extern
+        -:  190:  __attribute__((__format__ (gnu_printf, 2, 0))) __attribute__((nonnull (1,2)))
+        -:  191:  int __cdecl __mingw_vasprintf(char ** __restrict__ , const char * __restrict__ , va_list) __MINGW_NOTHROW;
+        -:  192:
+        -:  193:extern
+        -:  194:  __attribute__((__format__ (ms_scanf, 2, 3))) __MINGW_ATTRIB_NONNULL(2)
+        -:  195:  int __cdecl __ms_sscanf(const char * __restrict__ _Src,const char * __restrict__ _Format,...);
+        -:  196:extern
+        -:  197:  __attribute__((__format__ (ms_scanf, 1, 2))) __MINGW_ATTRIB_NONNULL(1)
+        -:  198:  int __cdecl __ms_scanf(const char * __restrict__ _Format,...);
+        -:  199:extern
+        -:  200:  __attribute__((__format__ (ms_scanf, 2, 3))) __MINGW_ATTRIB_NONNULL(2)
+        -:  201:  int __cdecl __ms_fscanf(FILE * __restrict__ _File,const char * __restrict__ _Format,...);
+        -:  202:
+        -:  203:extern
+        -:  204:  __attribute__((__format__ (ms_printf, 1, 2))) __MINGW_ATTRIB_NONNULL(1)
+        -:  205:  int __cdecl __ms_printf(const char * __restrict__ , ... ) __MINGW_NOTHROW;
+        -:  206:extern
+        -:  207:  __attribute__((__format__ (ms_printf, 1, 0))) __MINGW_ATTRIB_NONNULL(1)
+        -:  208:  int __cdecl __ms_vprintf (const char * __restrict__ , va_list) __MINGW_NOTHROW;
+        -:  209:extern
+        -:  210:  __attribute__((__format__ (ms_printf, 2, 3))) __MINGW_ATTRIB_NONNULL(2)
+        -:  211:  int __cdecl __ms_fprintf (FILE * __restrict__ , const char * __restrict__ , ...) __MINGW_NOTHROW;
+        -:  212:extern
+        -:  213:  __attribute__((__format__ (ms_printf, 2, 0))) __MINGW_ATTRIB_NONNULL(2)
+        -:  214:  int __cdecl __ms_vfprintf (FILE * __restrict__ , const char * __restrict__ , va_list) __MINGW_NOTHROW;
+        -:  215:extern
+        -:  216:  __attribute__((__format__ (ms_printf, 2, 3))) __MINGW_ATTRIB_NONNULL(2)
+        -:  217:  int __cdecl __ms_sprintf (char * __restrict__ , const char * __restrict__ , ...) __MINGW_NOTHROW;
+        -:  218:extern
+        -:  219:  __attribute__((__format__ (ms_printf, 2, 0))) __MINGW_ATTRIB_NONNULL(2)
+        -:  220:  int __cdecl __ms_vsprintf (char * __restrict__ , const char * __restrict__ , va_list) __MINGW_NOTHROW;
+        -:  221:
+        -:  222:#ifdef _UCRT
+        -:  223:  int __cdecl __stdio_common_vsprintf(unsigned __int64 options, char *str, size_t len, const char *format, _locale_t locale, va_list valist);
+        -:  224:  int __cdecl __stdio_common_vfprintf(unsigned __int64 options, FILE *file, const char *format, _locale_t locale, va_list valist);
+        -:  225:  int __cdecl __stdio_common_vsscanf(unsigned __int64 options, const char *input, size_t length, const char *format, _locale_t locale, va_list valist);
+        -:  226:  int __cdecl __stdio_common_vfscanf(unsigned __int64 options, FILE *file, const char *format, _locale_t locale, va_list valist);
+        -:  227:#endif
+        -:  228:
+        -:  229:#undef __MINGW_PRINTF_FORMAT
+        -:  230:#undef __MINGW_SCANF_FORMAT
+        -:  231:
+        -:  232:#if defined(__clang__)
+        -:  233:#define __MINGW_PRINTF_FORMAT printf
+        -:  234:#define __MINGW_SCANF_FORMAT  scanf
+        -:  235:#elif defined(_UCRT) || __USE_MINGW_ANSI_STDIO
+        -:  236:#define __MINGW_PRINTF_FORMAT gnu_printf
+        -:  237:#define __MINGW_SCANF_FORMAT  gnu_scanf
+        -:  238:#else
+        -:  239:#define __MINGW_PRINTF_FORMAT ms_printf
+        -:  240:#define __MINGW_SCANF_FORMAT  ms_scanf
+        -:  241:#endif
+        -:  242:
+        -:  243:#if __USE_MINGW_ANSI_STDIO && !defined(_CRTBLD)
+        -:  244:/*
+        -:  245: * User has expressed a preference for C99 conformance...
+        -:  246: */
+        -:  247:
+        -:  248:#ifdef _GNU_SOURCE
+        -:  249:__mingw_ovr
+        -:  250:__attribute__ ((__format__ (gnu_printf, 2, 3))) __attribute__((nonnull (1,2)))
+        -:  251:int asprintf(char **__ret, const char *__format, ...)
+        -:  252:{
+        -:  253:  int __retval;
+        -:  254:  __builtin_va_list __local_argv; __builtin_va_start( __local_argv, __format );
+        -:  255:  __retval = __mingw_vasprintf( __ret, __format, __local_argv );
+        -:  256:  __builtin_va_end( __local_argv );
+        -:  257:  return __retval;
+        -:  258:}
+        -:  259:
+        -:  260:__mingw_ovr
+        -:  261:__attribute__ ((__format__ (gnu_printf, 2, 0))) __attribute__((nonnull (1,2)))
+        -:  262:int vasprintf(char **__ret, const char *__format, __builtin_va_list __local_argv)
+        -:  263:{
+        -:  264:  return __mingw_vasprintf( __ret, __format, __local_argv );
+        -:  265:}
+        -:  266:#endif /* _GNU_SOURCE */
+        -:  267:
+        -:  268:/* There seems to be a bug about builtins and static overrides of them
+        -:  269:   in g++.  So we need to do here some trickery.  */
+        -:  270:#ifdef __cplusplus
+        -:  271:extern "C++" {
+        -:  272:#endif
+        -:  273:
+        -:  274:__mingw_ovr
+        -:  275:__attribute__((__format__ (gnu_scanf, 2, 3))) __MINGW_ATTRIB_NONNULL(2)
+        -:  276:int sscanf(const char *__source, const char *__format, ...)
+        -:  277:{
+        -:  278:  int __retval;
+        -:  279:  __builtin_va_list __local_argv; __builtin_va_start( __local_argv, __format );
+        -:  280:  __retval = __mingw_vsscanf( __source, __format, __local_argv );
+        -:  281:  __builtin_va_end( __local_argv );
+        -:  282:  return __retval;
+        -:  283:}
+        -:  284:
+        -:  285:__mingw_ovr
+        -:  286:__attribute__((__format__ (gnu_scanf, 1, 2))) __MINGW_ATTRIB_NONNULL(1)
+        -:  287:int scanf(const char *__format, ...)
+        -:  288:{
+        -:  289:  int __retval;
+        -:  290:  __builtin_va_list __local_argv; __builtin_va_start( __local_argv, __format );
+        -:  291:  __retval = __mingw_vfscanf( stdin, __format, __local_argv );
+        -:  292:  __builtin_va_end( __local_argv );
+        -:  293:  return __retval;
+        -:  294:}
+        -:  295:
+        -:  296:__mingw_ovr
+        -:  297:__attribute__((__format__ (gnu_scanf, 2, 3))) __MINGW_ATTRIB_NONNULL(2)
+        -:  298:int fscanf(FILE *__stream, const char *__format, ...)
+        -:  299:{
+        -:  300:  int __retval;
+        -:  301:  __builtin_va_list __local_argv; __builtin_va_start( __local_argv, __format );
+        -:  302:  __retval = __mingw_vfscanf( __stream, __format, __local_argv );
+        -:  303:  __builtin_va_end( __local_argv );
+        -:  304:  return __retval;
+        -:  305:}
+        -:  306:
+        -:  307:#ifndef __NO_ISOCEXT  /* externs in libmingwex.a */
+        -:  308:#ifdef __GNUC__
+        -:  309:#pragma GCC diagnostic push
+        -:  310:#pragma GCC diagnostic ignored "-Wshadow"
+        -:  311:#endif
+        -:  312:
+        -:  313:__mingw_ovr
+        -:  314:__attribute__((__format__ (gnu_scanf, 2, 0))) __MINGW_ATTRIB_NONNULL(2)
+        -:  315:int vsscanf (const char *__source, const char *__format, __builtin_va_list __local_argv)
+        -:  316:{
+        -:  317:  return __mingw_vsscanf( __source, __format, __local_argv );
+        -:  318:}
+        -:  319:
+        -:  320:__mingw_ovr
+        -:  321:__attribute__((__format__ (gnu_scanf, 1, 0))) __MINGW_ATTRIB_NONNULL(1)
+        -:  322:int vscanf(const char *__format,  __builtin_va_list __local_argv)
+        -:  323:{
+        -:  324:  return __mingw_vfscanf( stdin, __format, __local_argv );
+        -:  325:}
+        -:  326:
+        -:  327:__mingw_ovr
+        -:  328:__attribute__((__format__ (gnu_scanf, 2, 0))) __MINGW_ATTRIB_NONNULL(2)
+        -:  329:int vfscanf (FILE *__stream,  const char *__format, __builtin_va_list __local_argv)
+        -:  330:{
+        -:  331:  return __mingw_vfscanf( __stream, __format, __local_argv );
+        -:  332:}
+        -:  333:
+        -:  334:#ifdef __GNUC__
+        -:  335:#pragma GCC diagnostic pop
+        -:  336:#endif
+        -:  337:#endif /* __NO_ISOCEXT */
+        -:  338:
+        -:  339:
+        -:  340:
+        -:  341:__mingw_ovr
+        -:  342:__attribute__((__format__ (gnu_printf, 2, 3))) __MINGW_ATTRIB_NONNULL(2)
+        -:  343:int fprintf (FILE *__stream, const char *__format, ...)
+        -:  344:{
+        -:  345:  int __retval;
+        -:  346:  __builtin_va_list __local_argv; __builtin_va_start( __local_argv, __format );
+        -:  347:  __retval = __mingw_vfprintf( __stream, __format, __local_argv );
+        -:  348:  __builtin_va_end( __local_argv );
+        -:  349:  return __retval;
+        -:  350:}
+        -:  351:
+        -:  352:__mingw_ovr
+        -:  353:__attribute__((__format__ (gnu_printf, 1, 2))) __MINGW_ATTRIB_NONNULL(1)
+        6:  354:int printf (const char *__format, ...)
+        -:  355:{
+        -:  356:  int __retval;
+        6:  357:  __builtin_va_list __local_argv; __builtin_va_start( __local_argv, __format );
+        6:  358:  __retval = __mingw_vfprintf( stdout, __format, __local_argv );
+        6:  358-block  0
+        6:  359:  __builtin_va_end( __local_argv );
+        6:  360:  return __retval;
+        -:  361:}
+        -:  362:
+        -:  363:#if __MINGW_FORTIFY_VA_ARG
+        -:  364:
+        -:  365:__mingw_bos_ovr
+        -:  366:__attribute__((__format__ (gnu_printf, 2, 3))) __MINGW_ATTRIB_NONNULL(2)
+        -:  367:int sprintf (char *__stream, const char *__format, ...)
+        -:  368:{
+        -:  369:  if (__mingw_bos_known(__stream)) {
+        -:  370:    int __retval = __mingw_snprintf( __stream, __mingw_bos(__stream, 1), __format, __builtin_va_arg_pack() );
+        -:  371:    if (__retval >= 0)
+        -:  372:      __mingw_bos_ptr_chk(__stream, (size_t)__retval + 1, 1);
+        -:  373:    return __retval;
+        -:  374:  }
+        -:  375:  return __mingw_sprintf( __stream, __format, __builtin_va_arg_pack() );
+        -:  376:}
+        -:  377:
+        -:  378:#else /* !__MINGW_FORTIFY_VA_ARG */
+        -:  379:
+        -:  380:__mingw_ovr
+        -:  381:__attribute__((__format__ (gnu_printf, 2, 3))) __MINGW_ATTRIB_NONNULL(2)
+        -:  382:int sprintf (char *__stream, const char *__format, ...)
+        -:  383:{
+        -:  384:  int __retval;
+        -:  385:  __builtin_va_list __local_argv; __builtin_va_start( __local_argv, __format );
+        -:  386:  __retval = __mingw_vsprintf( __stream, __format, __local_argv );
+        -:  387:  __builtin_va_end( __local_argv );
+        -:  388:  return __retval;
+        -:  389:}
+        -:  390:
+        -:  391:#endif /* __MINGW_FORTIFY_VA_ARG */
+        -:  392:
+        -:  393:__mingw_ovr
+        -:  394:__attribute__((__format__ (gnu_printf, 2, 0))) __MINGW_ATTRIB_NONNULL(2)
+        -:  395:int vfprintf (FILE *__stream, const char *__format, __builtin_va_list __local_argv)
+        -:  396:{
+        -:  397:  return __mingw_vfprintf( __stream, __format, __local_argv );
+        -:  398:}
+        -:  399:
+        -:  400:__mingw_ovr
+        -:  401:__attribute__((__format__ (gnu_printf, 1, 0))) __MINGW_ATTRIB_NONNULL(1)
+        -:  402:int vprintf (const char *__format, __builtin_va_list __local_argv)
+        -:  403:{
+        -:  404:  return __mingw_vfprintf( stdout, __format, __local_argv );
+        -:  405:}
+        -:  406:
+        -:  407:__mingw_bos_ovr
+        -:  408:__attribute__((__format__ (gnu_printf, 2, 0))) __MINGW_ATTRIB_NONNULL(2)
+        -:  409:int vsprintf (char *__stream, const char *__format, __builtin_va_list __local_argv)
+        -:  410:{
+        -:  411:#if __MINGW_FORTIFY_LEVEL > 0
+        -:  412:  if (__mingw_bos_known(__stream)) {
+        -:  413:    int __retval = __mingw_vsnprintf( __stream, __mingw_bos(__stream, 1), __format, __local_argv );
+        -:  414:    if (__retval >= 0)
+        -:  415:      __mingw_bos_ptr_chk(__stream, (size_t)__retval + 1, 1);
+        -:  416:    return __retval;
+        -:  417:  }
+        -:  418:#endif
+        -:  419:  return __mingw_vsprintf( __stream, __format, __local_argv );
+        -:  420:}
+        -:  421:/* #ifndef __NO_ISOCEXT */  /* externs in libmingwex.a */
+        -:  422:
+        -:  423:#if __MINGW_FORTIFY_VA_ARG
+        -:  424:
+        -:  425:__mingw_bos_ovr
+        -:  426:__attribute__((__format__ (gnu_printf, 3, 4))) __MINGW_ATTRIB_NONNULL(3)
+        -:  427:int snprintf (char *__stream, size_t __n, const char *__format, ...)
+        -:  428:{
+        -:  429:  __mingw_bos_ptr_chk_warn(__stream, __n, 1);
+        -:  430:  return __mingw_snprintf( __stream, __n, __format, __builtin_va_arg_pack() );
+        -:  431:}
+        -:  432:
+        -:  433:#else /* !__MINGW_FORTIFY_VA_ARG */
+        -:  434:
+        -:  435:__mingw_ovr
+        -:  436:__attribute__((__format__ (gnu_printf, 3, 4))) __MINGW_ATTRIB_NONNULL(3)
+        -:  437:int snprintf (char *__stream, size_t __n, const char *__format, ...)
+        -:  438:{
+        -:  439:  int __retval;
+        -:  440:  __builtin_va_list __local_argv; __builtin_va_start( __local_argv, __format );
+        -:  441:  __retval = __mingw_vsnprintf( __stream, __n, __format, __local_argv );
+        -:  442:  __builtin_va_end( __local_argv );
+        -:  443:  return __retval;
+        -:  444:}
+        -:  445:
+        -:  446:#endif /* __MINGW_FORTIFY_VA_ARG */
+        -:  447:
+        -:  448:__mingw_bos_ovr
+        -:  449:__attribute__((__format__ (gnu_printf, 3, 0))) __MINGW_ATTRIB_NONNULL(3)
+        -:  450:int vsnprintf (char *__stream, size_t __n, const char *__format, __builtin_va_list __local_argv)
+        -:  451:{
+        -:  452:#if __MINGW_FORTIFY_LEVEL > 0
+        -:  453:  __mingw_bos_ptr_chk_warn(__stream, __n, 1);
+        -:  454:#endif
+        -:  455:  return __mingw_vsnprintf( __stream, __n, __format, __local_argv );
+        -:  456:}
+        -:  457:
+        -:  458:/* Override __builtin_printf-routines ... Kludge for libstdc++ ...*/
+        -:  459:#define __builtin_vsnprintf __mingw_vsnprintf
+        -:  460:#define __builtin_vsprintf __mingw_vsprintf
+        -:  461:
+        -:  462:/* #endif */ /* __NO_ISOCEXT */
+        -:  463:
+        -:  464:#ifdef __cplusplus
+        -:  465:}
+        -:  466:#endif
+        -:  467:
+        -:  468:#else /* !__USE_MINGW_ANSI_STDIO */
+        -:  469:
+        -:  470:#undef __builtin_vsnprintf
+        -:  471:#undef __builtin_vsprintf
+        -:  472:
+        -:  473:/*
+        -:  474: * Default configuration: simply direct all calls to MSVCRT...
+        -:  475: */
+        -:  476:#ifdef _UCRT
+        -:  477:#ifdef __GNUC__
+        -:  478:#pragma GCC diagnostic push
+        -:  479:#pragma GCC diagnostic ignored "-Wshadow"
+        -:  480:#endif
+        -:  481:  __attribute__((__format__ (__MINGW_PRINTF_FORMAT, 2, 3))) __MINGW_ATTRIB_NONNULL(2)
+        -:  482:  int __cdecl fprintf(FILE * __restrict__ _File,const char * __restrict__ _Format,...);
+        -:  483:  __attribute__((__format__ (__MINGW_PRINTF_FORMAT, 1, 2))) __MINGW_ATTRIB_NONNULL(1)
+        -:  484:  int __cdecl printf(const char * __restrict__ _Format,...);
+        -:  485:  __attribute__((__format__ (__MINGW_PRINTF_FORMAT, 2, 3))) __MINGW_ATTRIB_NONNULL(2)
+        -:  486:  int __cdecl sprintf(char * __restrict__ _Dest,const char * __restrict__ _Format,...) __MINGW_ATTRIB_DEPRECATED_SEC_WARN;
+        -:  487:
+        -:  488:  __attribute__((__format__ (__MINGW_PRINTF_FORMAT, 2, 0))) __MINGW_ATTRIB_NONNULL(2)
+        -:  489:  int __cdecl vfprintf(FILE * __restrict__ _File,const char * __restrict__ _Format,va_list _ArgList);
+        -:  490:  __attribute__((__format__ (__MINGW_PRINTF_FORMAT, 1, 0))) __MINGW_ATTRIB_NONNULL(1)
+        -:  491:  int __cdecl vprintf(const char * __restrict__ _Format,va_list _ArgList);
+        -:  492:  __attribute__((__format__ (__MINGW_PRINTF_FORMAT, 2, 0))) __MINGW_ATTRIB_NONNULL(2)
+        -:  493:  int __cdecl vsprintf(char * __restrict__ _Dest,const char * __restrict__ _Format,va_list _Args) __MINGW_ATTRIB_DEPRECATED_SEC_WARN;
+        -:  494:
+        -:  495:  __mingw_ovr
+        -:  496:  __attribute__((__format__ (__MINGW_SCANF_FORMAT, 2, 3))) __MINGW_ATTRIB_NONNULL(2)
+        -:  497:  int __cdecl fscanf(FILE * __restrict__ _File,const char * __restrict__ _Format,...) __MINGW_ATTRIB_DEPRECATED_SEC_WARN
+        -:  498:  {
+        -:  499:    __builtin_va_list __ap;
+        -:  500:    int __ret;
+        -:  501:    __builtin_va_start(__ap, _Format);
+        -:  502:    __ret = __stdio_common_vfscanf(0, _File, _Format, NULL, __ap);
+        -:  503:    __builtin_va_end(__ap);
+        -:  504:    return __ret;
+        -:  505:  }
+        -:  506:  __mingw_ovr
+        -:  507:  __attribute__((__format__ (__MINGW_SCANF_FORMAT, 1, 2))) __MINGW_ATTRIB_NONNULL(1)
+        -:  508:  int __cdecl scanf(const char * __restrict__ _Format,...) __MINGW_ATTRIB_DEPRECATED_SEC_WARN
+        -:  509:  {
+        -:  510:    __builtin_va_list __ap;
+        -:  511:    int __ret;
+        -:  512:    __builtin_va_start(__ap, _Format);
+        -:  513:    __ret = __stdio_common_vfscanf(0, stdin, _Format, NULL, __ap);
+        -:  514:    __builtin_va_end(__ap);
+        -:  515:    return __ret;
+        -:  516:  }
+        -:  517:  __mingw_ovr
+        -:  518:  __attribute__((__format__ (__MINGW_SCANF_FORMAT, 2, 3))) __MINGW_ATTRIB_NONNULL(2)
+        -:  519:  int __cdecl sscanf(const char * __restrict__ _Src,const char * __restrict__ _Format,...) __MINGW_ATTRIB_DEPRECATED_SEC_WARN
+        -:  520:  {
+        -:  521:    __builtin_va_list __ap;
+        -:  522:    int __ret;
+        -:  523:    __builtin_va_start(__ap, _Format);
+        -:  524:    __ret = __stdio_common_vsscanf(0, _Src, (size_t)-1, _Format, NULL, __ap);
+        -:  525:    __builtin_va_end(__ap);
+        -:  526:    return __ret;
+        -:  527:  }
+        -:  528:#ifdef _GNU_SOURCE
+        -:  529:  __attribute__ ((__format__ (__MINGW_PRINTF_FORMAT, 2, 0)))
+        -:  530:  int __cdecl vasprintf(char ** __restrict__ _Ret,const char * __restrict__ _Format,va_list _Args);
+        -:  531:  __attribute__ ((__format__ (__MINGW_PRINTF_FORMAT, 2, 3)))
+        -:  532:  int __cdecl asprintf(char ** __restrict__ _Ret,const char * __restrict__ _Format,...);
+        -:  533:#endif /*_GNU_SOURCE*/
+        -:  534:
+        -:  535:  __mingw_ovr
+        -:  536:  __attribute__((__format__ (__MINGW_SCANF_FORMAT, 2, 0))) __MINGW_ATTRIB_NONNULL(2)
+        -:  537:  int vfscanf (FILE *__stream,  const char *__format, __builtin_va_list __local_argv)
+        -:  538:  {
+        -:  539:    return __stdio_common_vfscanf(0, __stream, __format, NULL, __local_argv);
+        -:  540:  }
+        -:  541:
+        -:  542:  __mingw_ovr
+        -:  543:  __attribute__((__format__ (__MINGW_SCANF_FORMAT, 2, 0))) __MINGW_ATTRIB_NONNULL(2)
+        -:  544:  int vsscanf (const char * __restrict__ __source, const char * __restrict__ __format, __builtin_va_list __local_argv)
+        -:  545:  {
+        -:  546:    return __stdio_common_vsscanf(0, __source, (size_t)-1, __format, NULL, __local_argv);
+        -:  547:  }
+        -:  548:  __mingw_ovr
+        -:  549:  __attribute__((__format__ (__MINGW_SCANF_FORMAT, 1, 0))) __MINGW_ATTRIB_NONNULL(1)
+        -:  550:  int vscanf(const char *__format,  __builtin_va_list __local_argv)
+        -:  551:  {
+        -:  552:    return __stdio_common_vfscanf(0, stdin, __format, NULL, __local_argv);
+        -:  553:  }
+        -:  554:
+        -:  555:#ifdef __GNUC__
+        -:  556:#pragma GCC diagnostic pop
+        -:  557:#endif
+        -:  558:
+        -:  559:#else
+        -:  560:  __attribute__((__format__ (ms_printf, 2, 3))) __MINGW_ATTRIB_NONNULL(2)
+        -:  561:  int __cdecl fprintf(FILE * __restrict__ _File,const char * __restrict__ _Format,...);
+        -:  562:  __attribute__((__format__ (ms_printf, 1, 2))) __MINGW_ATTRIB_NONNULL(1)
+        -:  563:  int __cdecl printf(const char * __restrict__ _Format,...);
+        -:  564:  __attribute__((__format__ (ms_printf, 2, 3))) __MINGW_ATTRIB_NONNULL(2)
+        -:  565:  int __cdecl sprintf(char * __restrict__ _Dest,const char * __restrict__ _Format,...) __MINGW_ATTRIB_DEPRECATED_SEC_WARN;
+        -:  566:
+        -:  567:  __attribute__((__format__ (ms_printf, 2, 0))) __MINGW_ATTRIB_NONNULL(2)
+        -:  568:  int __cdecl vfprintf(FILE * __restrict__ _File,const char * __restrict__ _Format,va_list _ArgList);
+        -:  569:  __attribute__((__format__ (ms_printf, 1, 0))) __MINGW_ATTRIB_NONNULL(1)
+        -:  570:  int __cdecl vprintf(const char * __restrict__ _Format,va_list _ArgList);
+        -:  571:  __attribute__((__format__ (ms_printf, 2, 0))) __MINGW_ATTRIB_NONNULL(2)
+        -:  572:  int __cdecl vsprintf(char * __restrict__ _Dest,const char * __restrict__ _Format,va_list _Args) __MINGW_ATTRIB_DEPRECATED_SEC_WARN;
+        -:  573:
+        -:  574:  __attribute__((__format__ (ms_scanf, 2, 3))) __MINGW_ATTRIB_NONNULL(2)
+        -:  575:  int __cdecl fscanf(FILE * __restrict__ _File,const char * __restrict__ _Format,...) __MINGW_ATTRIB_DEPRECATED_SEC_WARN;
+        -:  576:  __attribute__((__format__ (ms_scanf, 1, 2))) __MINGW_ATTRIB_NONNULL(1)
+        -:  577:  int __cdecl scanf(const char * __restrict__ _Format,...) __MINGW_ATTRIB_DEPRECATED_SEC_WARN;
+        -:  578:  __attribute__((__format__ (ms_scanf, 2, 3))) __MINGW_ATTRIB_NONNULL(2)
+        -:  579:  int __cdecl sscanf(const char * __restrict__ _Src,const char * __restrict__ _Format,...) __MINGW_ATTRIB_DEPRECATED_SEC_WARN;
+        -:  580:#ifdef _GNU_SOURCE
+        -:  581:  int __cdecl vasprintf(char ** __restrict__ __ret,const char * __restrict__ __format,va_list __ap)  __attribute__ ((format (__MINGW_PRINTF_FORMAT, 2, 0)));
+        -:  582:  int __cdecl asprintf(char ** __restrict__ __ret,const char * __restrict__ __format,...) __attribute__ ((format (__MINGW_PRINTF_FORMAT, 2, 3)));
+        -:  583:#endif /*_GNU_SOURCE*/
+        -:  584:#ifndef __NO_ISOCEXT  /* externs in libmingwex.a */
+        -:  585:#ifdef __GNUC__
+        -:  586:#pragma GCC diagnostic push
+        -:  587:#pragma GCC diagnostic ignored "-Wshadow"
+        -:  588:#endif
+        -:  589:
+        -:  590:  __attribute__((__format__ (ms_scanf, 1, 0))) __MINGW_ATTRIB_NONNULL(1)
+        -:  591:  int __cdecl __ms_vscanf(const char * __restrict__ Format, va_list argp);
+        -:  592:  __attribute__((__format__ (ms_scanf, 2, 0))) __MINGW_ATTRIB_NONNULL(2)
+        -:  593:  int __cdecl __ms_vfscanf (FILE * __restrict__ fp, const char * __restrict__ Format,va_list argp);
+        -:  594:  __attribute__((__format__ (ms_scanf, 2, 0))) __MINGW_ATTRIB_NONNULL(2)
+        -:  595:  int __cdecl __ms_vsscanf (const char * __restrict__ _Str,const char * __restrict__ Format,va_list argp);
+        -:  596:
+        -:  597:  __mingw_ovr
+        -:  598:  __attribute__((__format__ (ms_scanf, 2, 0))) __MINGW_ATTRIB_NONNULL(2)
+        -:  599:  int vfscanf (FILE *__stream,  const char *__format, __builtin_va_list __local_argv)
+        -:  600:  {
+        -:  601:    return __ms_vfscanf (__stream, __format, __local_argv);
+        -:  602:  }
+        -:  603:
+        -:  604:  __mingw_ovr
+        -:  605:  __attribute__((__format__ (ms_scanf, 2, 0))) __MINGW_ATTRIB_NONNULL(2)
+        -:  606:  int vsscanf (const char * __restrict__ __source, const char * __restrict__ __format, __builtin_va_list __local_argv)
+        -:  607:  {
+        -:  608:    return __ms_vsscanf( __source, __format, __local_argv );
+        -:  609:  }
+        -:  610:  __mingw_ovr
+        -:  611:  __attribute__((__format__ (ms_scanf, 1, 0))) __MINGW_ATTRIB_NONNULL(1)
+        -:  612:  int vscanf(const char *__format,  __builtin_va_list __local_argv)
+        -:  613:  {
+        -:  614:    return __ms_vscanf (__format, __local_argv);
+        -:  615:  }
+        -:  616:
+        -:  617:#ifdef __GNUC__
+        -:  618:#pragma GCC diagnostic pop
+        -:  619:#endif
+        -:  620:
+        -:  621:#endif /* __NO_ISOCEXT */
+        -:  622:#endif /* _UCRT */
+        -:  623:#endif /* __USE_MINGW_ANSI_STDIO */
+        -:  624:
+        -:  625:  _CRTIMP int __cdecl _filbuf(FILE *_File);
+        -:  626:  _CRTIMP int __cdecl _flsbuf(int _Ch,FILE *_File);
+        -:  627:#ifdef _POSIX_
+        -:  628:  _CRTIMP FILE *__cdecl _fsopen(const char *_Filename,const char *_Mode);
+        -:  629:#else
+        -:  630:  _CRTIMP FILE *__cdecl _fsopen(const char *_Filename,const char *_Mode,int _ShFlag);
+        -:  631:#endif
+        -:  632:  void __cdecl clearerr(FILE *_File);
+        -:  633:  int __cdecl fclose(FILE *_File);
+        -:  634:  _CRTIMP int __cdecl _fcloseall(void);
+        -:  635:#ifdef _POSIX_
+        -:  636:  FILE *__cdecl fdopen(int _FileHandle,const char *_Mode) __MINGW_ATTRIB_DEPRECATED_MSVC2005;
+        -:  637:#else
+        -:  638:  _CRTIMP FILE *__cdecl _fdopen(int _FileHandle,const char *_Mode);
+        -:  639:#endif
+        -:  640:  int __cdecl feof(FILE *_File);
+        -:  641:  int __cdecl ferror(FILE *_File);
+        -:  642:  int __cdecl fflush(FILE *_File);
+        -:  643:  int __cdecl fgetc(FILE *_File);
+        -:  644:  _CRTIMP int __cdecl _fgetchar(void);
+        -:  645:  int __cdecl fgetpos(FILE * __restrict__ _File ,fpos_t * __restrict__ _Pos); /* 64bit only, no 32bit version */
+        -:  646:  int __cdecl fgetpos64(FILE * __restrict__ _File ,fpos_t * __restrict__ _Pos); /* fgetpos already 64bit */
+        -:  647:  char *__cdecl fgets(char * __restrict__ _Buf,int _MaxCount,FILE * __restrict__ _File);
+        -:  648:  _CRTIMP int __cdecl _fileno(FILE *_File);
+        -:  649:#ifdef _POSIX_
+        -:  650:  int __cdecl fileno(FILE *_File) __MINGW_ATTRIB_DEPRECATED_MSVC2005;
+        -:  651:#endif
+        -:  652:  _CRTIMP char *__cdecl _tempnam(const char *_DirName,const char *_FilePrefix);
+        -:  653:  _CRTIMP int __cdecl _flushall(void);
+        -:  654:  FILE *__cdecl fopen(const char * __restrict__ _Filename,const char * __restrict__ _Mode) __MINGW_ATTRIB_DEPRECATED_SEC_WARN;
+        -:  655:  FILE *fopen64(const char * __restrict__ filename,const char * __restrict__  mode);
+        -:  656:  int __cdecl fputc(int _Ch,FILE *_File);
+        -:  657:  _CRTIMP int __cdecl _fputchar(int _Ch);
+        -:  658:  int __cdecl fputs(const char * __restrict__ _Str,FILE * __restrict__ _File);
+        -:  659:  size_t __cdecl fread(void * __restrict__ _DstBuf,size_t _ElementSize,size_t _Count,FILE * __restrict__ _File);
+        -:  660:  FILE *__cdecl freopen(const char * __restrict__ _Filename,const char * __restrict__ _Mode,FILE * __restrict__ _File) __MINGW_ATTRIB_DEPRECATED_SEC_WARN;
+        -:  661:  int __cdecl fsetpos(FILE *_File,const fpos_t *_Pos);
+        -:  662:  int __cdecl fsetpos64(FILE *_File,const fpos_t *_Pos); /* fsetpos already 64bit */
+        -:  663:  int __cdecl fseek(FILE *_File,long _Offset,int _Origin);
+        -:  664:  long __cdecl ftell(FILE *_File);
+        -:  665:
+        -:  666:  /* Shouldn't be any fseeko32 in glibc, 32bit to 64bit casting should be fine */
+        -:  667:  /* int fseeko32(FILE* stream, _off_t offset, int whence);*/ /* fseeko32 redirects to fseeko64 */
+        -:  668:  _CRTIMP int __cdecl _fseeki64(FILE *_File,__int64 _Offset,int _Origin);
+        -:  669:  _CRTIMP __int64 __cdecl _ftelli64(FILE *_File);
+        -:  670:#ifdef _UCRT
+        -:  671:  __mingw_static_ovr int fseeko(FILE *_File, _off_t _Offset, int _Origin) {
+        -:  672:    return fseek(_File, _Offset, _Origin);
+        -:  673:  }
+        -:  674:  __mingw_static_ovr int fseeko64(FILE *_File, _off64_t _Offset, int _Origin) {
+        -:  675:    return _fseeki64(_File, _Offset, _Origin);
+        -:  676:  }
+        -:  677:  __mingw_static_ovr _off_t ftello(FILE *_File) {
+        -:  678:    return ftell(_File);
+        -:  679:  }
+        -:  680:  __mingw_static_ovr _off64_t ftello64(FILE *_File) {
+        -:  681:    return _ftelli64(_File);
+        -:  682:  }
+        -:  683:#else
+        -:  684:  int fseeko64(FILE* stream, _off64_t offset, int whence);
+        -:  685:  int fseeko(FILE* stream, _off_t offset, int whence);
+        -:  686:  /* Returns truncated 64bit off_t */
+        -:  687:  _off_t ftello(FILE * stream);
+        -:  688:  _off64_t ftello64(FILE * stream);
+        -:  689:#endif
+        -:  690:
+        -:  691:#ifndef _FILE_OFFSET_BITS_SET_FSEEKO
+        -:  692:#define _FILE_OFFSET_BITS_SET_FSEEKO
+        -:  693:#if (defined(_FILE_OFFSET_BITS) && (_FILE_OFFSET_BITS == 64))
+        -:  694:#define fseeko fseeko64
+        -:  695:#endif /* (defined(_FILE_OFFSET_BITS) && (_FILE_OFFSET_BITS == 64)) */
+        -:  696:#endif /* _FILE_OFFSET_BITS_SET_FSEEKO */
+        -:  697:
+        -:  698:#ifndef _FILE_OFFSET_BITS_SET_FTELLO
+        -:  699:#define _FILE_OFFSET_BITS_SET_FTELLO
+        -:  700:#if (defined(_FILE_OFFSET_BITS) && (_FILE_OFFSET_BITS == 64))
+        -:  701:#define ftello ftello64
+        -:  702:#endif /* (defined(_FILE_OFFSET_BITS) && (_FILE_OFFSET_BITS == 64)) */
+        -:  703:#endif /* _FILE_OFFSET_BITS_SET_FTELLO */
+        -:  704:
+        -:  705:  size_t __cdecl fwrite(const void * __restrict__ _Str,size_t _Size,size_t _Count,FILE * __restrict__ _File);
+        -:  706:  int __cdecl getc(FILE *_File);
+        -:  707:  int __cdecl getchar(void);
+        -:  708:  _CRTIMP int __cdecl _getmaxstdio(void);
+        -:  709:  char *__cdecl gets(char *_Buffer) __MINGW_ATTRIB_DEPRECATED_SEC_WARN;
+        -:  710:  int __cdecl _getw(FILE *_File);
+        -:  711:#ifndef _CRT_PERROR_DEFINED
+        -:  712:#define _CRT_PERROR_DEFINED
+        -:  713:  void __cdecl perror(const char *_ErrMsg);
+        -:  714:#endif
+        -:  715:#ifdef _CRT_USE_WINAPI_FAMILY_DESKTOP_APP
+        -:  716:  _CRTIMP int __cdecl _pclose(FILE *_File);
+        -:  717:  _CRTIMP FILE *__cdecl _popen(const char *_Command,const char *_Mode);
+        -:  718:#if !defined(NO_OLDNAMES) && !defined(popen)
+        -:  719:#define popen	_popen
+        -:  720:#define pclose	_pclose
+        -:  721:#endif
+        -:  722:#endif /* _CRT_USE_WINAPI_FAMILY_DESKTOP_APP */
+        -:  723:  int __cdecl putc(int _Ch,FILE *_File);
+        -:  724:  int __cdecl putchar(int _Ch);
+        -:  725:  int __cdecl puts(const char *_Str);
+        -:  726:  _CRTIMP int __cdecl _putw(int _Word,FILE *_File);
+        -:  727:#ifndef _CRT_DIRECTORY_DEFINED
+        -:  728:#define _CRT_DIRECTORY_DEFINED
+        -:  729:  int __cdecl remove(const char *_Filename);
+        -:  730:  int __cdecl rename(const char *_OldFilename,const char *_NewFilename);
+        -:  731:  _CRTIMP int __cdecl _unlink(const char *_Filename);
+        -:  732:#ifndef	NO_OLDNAMES
+        -:  733:  int __cdecl unlink(const char *_Filename) __MINGW_ATTRIB_DEPRECATED_MSVC2005;
+        -:  734:#endif
+        -:  735:#endif
+        -:  736:  void __cdecl rewind(FILE *_File);
+        -:  737:  _CRTIMP int __cdecl _rmtmp(void);
+        -:  738:  void __cdecl setbuf(FILE * __restrict__ _File,char * __restrict__ _Buffer) __MINGW_ATTRIB_DEPRECATED_SEC_WARN;
+        -:  739:  _CRTIMP int __cdecl _setmaxstdio(int _Max);
+        -:  740:  _CRTIMP unsigned int __cdecl _set_output_format(unsigned int _Format);
+        -:  741:  _CRTIMP unsigned int __cdecl _get_output_format(void);
+        -:  742:  int __cdecl setvbuf(FILE * __restrict__ _File,char * __restrict__ _Buf,int _Mode,size_t _Size);
+        -:  743:#ifdef _UCRT
+        -:  744:  __mingw_ovr
+        -:  745:  int __cdecl _scprintf(const char * __restrict__ _Format,...)
+        -:  746:  {
+        -:  747:    __builtin_va_list __ap;
+        -:  748:    int __ret;
+        -:  749:    __builtin_va_start(__ap, _Format);
+        -:  750:    __ret = __stdio_common_vsprintf(_CRT_INTERNAL_PRINTF_STANDARD_SNPRINTF_BEHAVIOR, NULL, 0, _Format, NULL, __ap);
+        -:  751:    __builtin_va_end(__ap);
+        -:  752:    return __ret;
+        -:  753:  }
+        -:  754:  __mingw_ovr
+        -:  755:  int __cdecl _snscanf(const char * __restrict__ _Src,size_t _MaxCount,const char * __restrict__ _Format,...) __MINGW_ATTRIB_DEPRECATED_SEC_WARN
+        -:  756:  {
+        -:  757:    __builtin_va_list __ap;
+        -:  758:    int __ret;
+        -:  759:    __builtin_va_start(__ap, _Format);
+        -:  760:    __ret = __stdio_common_vsscanf(0, _Src, _MaxCount, _Format, NULL, __ap);
+        -:  761:    __builtin_va_end(__ap);
+        -:  762:    return __ret;
+        -:  763:  }
+        -:  764:#else
+        -:  765:  _CRTIMP int __cdecl _scprintf(const char * __restrict__ _Format,...);
+        -:  766:  _CRTIMP int __cdecl _snscanf(const char * __restrict__ _Src,size_t _MaxCount,const char * __restrict__ _Format,...) __MINGW_ATTRIB_DEPRECATED_SEC_WARN;
+        -:  767:#endif
+        -:  768:  FILE *__cdecl tmpfile(void) __MINGW_ATTRIB_DEPRECATED_SEC_WARN;
+        -:  769:  char *__cdecl tmpnam(char *_Buffer);
+        -:  770:  int __cdecl ungetc(int _Ch,FILE *_File);
+        -:  771:
+        -:  772:#ifdef _UCRT
+        -:  773:  __attribute__((__format__ (__MINGW_PRINTF_FORMAT, 3, 0))) __MINGW_ATTRIB_NONNULL(3)
+        -:  774:  int __cdecl _vsnprintf(char * __restrict__ _Dest,size_t _Count,const char * __restrict__ _Format,va_list _Args) __MINGW_ATTRIB_DEPRECATED_SEC_WARN;
+        -:  775:  __mingw_ovr
+        -:  776:  __attribute__((__format__ (__MINGW_PRINTF_FORMAT, 3, 4))) __MINGW_ATTRIB_NONNULL(3)
+        -:  777:  int __cdecl _snprintf(char * __restrict__ _Dest,size_t _Count,const char * __restrict__ _Format,...) __MINGW_ATTRIB_DEPRECATED_SEC_WARN
+        -:  778:  {
+        -:  779:    __builtin_va_list __ap;
+        -:  780:    int __ret;
+        -:  781:    __builtin_va_start(__ap, _Format);
+        -:  782:    __ret = _vsnprintf(_Dest, _Count, _Format, __ap);
+        -:  783:    __builtin_va_end(__ap);
+        -:  784:    return __ret;
+        -:  785:  }
+        -:  786:#else
+        -:  787:  __attribute__((__format__ (ms_printf, 3, 4))) __MINGW_ATTRIB_NONNULL(3)
+        -:  788:  _CRTIMP int __cdecl _snprintf(char * __restrict__ _Dest,size_t _Count,const char * __restrict__ _Format,...) __MINGW_ATTRIB_DEPRECATED_SEC_WARN;
+        -:  789:  __attribute__((__format__ (ms_printf, 3, 0))) __MINGW_ATTRIB_NONNULL(3)
+        -:  790:  _CRTIMP int __cdecl _vsnprintf(char * __restrict__ _Dest,size_t _Count,const char * __restrict__ _Format,va_list _Args) __MINGW_ATTRIB_DEPRECATED_SEC_WARN;
+        -:  791:#endif
+        -:  792:
+        -:  793:#if __MINGW_FORTIFY_LEVEL > 0
+        -:  794:
+        -:  795:char * __cdecl __gets_chk(char *, size_t);
+        -:  796:char * __cdecl __mingw_call_gets_warn(char *) __MINGW_ASM_CALL(gets)
+        -:  797:  __attribute__((__warning__("Using gets() is always unsafe - use fgets() instead")));
+        -:  798:char * __cdecl __mingw_call_fgets(char * __restrict__, int, FILE * __restrict__) __MINGW_ASM_CALL(fgets);
+        -:  799:size_t __cdecl __mingw_call_fread(void * __restrict__, size_t, size_t, FILE * __restrict__) __MINGW_ASM_CALL(fread);
+        -:  800:char * __cdecl __mingw_call_tmpnam(char *) __MINGW_ASM_CALL(tmpnam);
+        -:  801:
+        -:  802:__mingw_bos_extern_ovr
+        -:  803:char * gets(char * __dst)
+        -:  804:{
+        -:  805:  if (__mingw_bos_known(__dst))
+        -:  806:    return __gets_chk(__dst, __mingw_bos(__dst, 1));
+        -:  807:  return __mingw_call_gets_warn(__dst);
+        -:  808:}
+        -:  809:
+        -:  810:__mingw_bos_extern_ovr
+        -:  811:char * fgets(char * __restrict__ __dst, int __n, FILE * __restrict__ __f)
+        -:  812:{
+        -:  813:  __mingw_bos_ptr_chk_warn(__dst, __n, 1);
+        -:  814:  return __mingw_call_fgets(__dst, __n, __f);
+        -:  815:}
+        -:  816:
+        -:  817:__mingw_bos_extern_ovr
+        -:  818:size_t fread(void * __restrict__ __dst, size_t __sz, size_t __n, FILE * __restrict__ __f)
+        -:  819:{
+        -:  820:  __mingw_bos_ptr_chk_warn(__dst, __sz * __n, 0);
+        -:  821:  return __mingw_call_fread(__dst, __sz, __n, __f);
+        -:  822:}
+        -:  823:
+        -:  824:__mingw_bos_extern_ovr
+        -:  825:char * tmpnam(char * __dst)
+        -:  826:{
+        -:  827:  __mingw_bos_ptr_chk_warn(__dst, L_tmpnam, 1);
+        -:  828:  return __mingw_call_tmpnam(__dst);
+        -:  829:}
+        -:  830:
+        -:  831:#endif /* __MINGW_FORTIFY_LEVEL > 0 */
+        -:  832:
+        -:  833:#if __USE_MINGW_ANSI_STDIO == 0
+        -:  834:
+        -:  835:#ifdef _UCRT
+        -:  836:#ifdef __GNUC__
+        -:  837:#pragma GCC diagnostic push
+        -:  838:#pragma GCC diagnostic ignored "-Wshadow"
+        -:  839:#endif
+        -:  840:  __attribute__((__format__ (__MINGW_PRINTF_FORMAT, 3, 0))) __MINGW_ATTRIB_NONNULL(3)
+        -:  841:  int vsnprintf (char * __restrict__ __stream, size_t __n, const char * __restrict__ __format, va_list __local_argv);
+        -:  842:
+        -:  843:  __attribute__((__format__ (__MINGW_PRINTF_FORMAT, 3, 4))) __MINGW_ATTRIB_NONNULL(3)
+        -:  844:  int snprintf (char * __restrict__ __stream, size_t __n, const char * __restrict__ __format, ...);
+        -:  845:#ifdef __GNUC__
+        -:  846:#pragma GCC diagnostic pop
+        -:  847:#endif
+        -:  848:#else
+        -:  849:
+        -:  850:/* this is here to deal with software defining
+        -:  851: * vsnprintf as _vsnprintf, eg. libxml2.  */
+        -:  852:
+        -:  853:#ifdef __GNUC__
+        -:  854:#pragma GCC diagnostic push
+        -:  855:#pragma GCC diagnostic ignored "-Wshadow"
+        -:  856:#endif
+        -:  857:
+        -:  858:#pragma push_macro("snprintf")
+        -:  859:#pragma push_macro("vsnprintf")
+        -:  860:# undef snprintf
+        -:  861:# undef vsnprintf
+        -:  862:  __attribute__((__format__ (ms_printf, 3, 0))) __MINGW_ATTRIB_NONNULL(3)
+        -:  863:  int __cdecl __ms_vsnprintf(char * __restrict__ d,size_t n,const char * __restrict__ format,va_list arg)
+        -:  864:    __MINGW_ATTRIB_DEPRECATED_MSVC2005 __MINGW_ATTRIB_DEPRECATED_SEC_WARN;
+        -:  865:
+        -:  866:  __mingw_bos_ovr
+        -:  867:  __attribute__((__format__ (ms_printf, 3, 0))) __MINGW_ATTRIB_NONNULL(3)
+        -:  868:  int vsnprintf (char * __restrict__ __stream, size_t __n, const char * __restrict__ __format, va_list __local_argv)
+        -:  869:  {
+        -:  870:#if __MINGW_FORTIFY_LEVEL > 0
+        -:  871:    __mingw_bos_ptr_chk_warn(__stream, __n, 1);
+        -:  872:#endif
+        -:  873:    return __ms_vsnprintf (__stream, __n, __format, __local_argv);
+        -:  874:  }
+        -:  875:
+        -:  876:  __attribute__((__format__ (ms_printf, 3, 4))) __MINGW_ATTRIB_NONNULL(3)
+        -:  877:  int __cdecl __ms_snprintf(char * __restrict__ s, size_t n, const char * __restrict__  format, ...);
+        -:  878:
+        -:  879:#ifndef __NO_ISOCEXT
+        -:  880:#if __MINGW_FORTIFY_VA_ARG
+        -:  881:
+        -:  882:__mingw_bos_ovr
+        -:  883:__attribute__((__format__ (ms_printf, 3, 4))) __MINGW_ATTRIB_NONNULL(3)
+        -:  884:int snprintf (char * __restrict__ __stream, size_t __n, const char * __restrict__ __format, ...)
+        -:  885:{
+        -:  886:  __mingw_bos_ptr_chk_warn(__stream, __n, 1);
+        -:  887:  return __ms_snprintf(__stream, __n, __format, __builtin_va_arg_pack());
+        -:  888:}
+        -:  889:
+        -:  890:#else /* !__MINGW_FORTIFY_VA_ARG */
+        -:  891:
+        -:  892:__mingw_ovr
+        -:  893:__attribute__((__format__ (ms_printf, 3, 4))) __MINGW_ATTRIB_NONNULL(3)
+        -:  894:int snprintf (char * __restrict__ __stream, size_t __n, const char * __restrict__ __format, ...)
+        -:  895:{
+        -:  896:  int __retval;
+        -:  897:  __builtin_va_list __local_argv; __builtin_va_start( __local_argv, __format );
+        -:  898:  __retval = __ms_vsnprintf (__stream, __n, __format, __local_argv);
+        -:  899:  __builtin_va_end( __local_argv );
+        -:  900:  return __retval;
+        -:  901:}
+        -:  902:
+        -:  903:#endif /* !__MINGW_FORTIFY_VA_ARG */
+        -:  904:#endif /* !__NO_ISOCEXT */
+        -:  905:
+        -:  906:#if __MINGW_FORTIFY_VA_ARG
+        -:  907:
+        -:  908:int __cdecl __mingw_call_ms_sprintf(char * __restrict__, const char * __restrict__, ...) __MINGW_ASM_CALL(sprintf);
+        -:  909:
+        -:  910:__mingw_bos_extern_ovr
+        -:  911:__attribute__((__format__ (ms_printf, 2, 3))) __MINGW_ATTRIB_NONNULL(2)
+        -:  912:int sprintf (char * __restrict__ __stream, const char * __restrict__ __format, ...)
+        -:  913:{
+        -:  914:  if (__mingw_bos_known(__stream)) {
+        -:  915:    int __retval = __ms_snprintf( __stream, __mingw_bos(__stream, 1), __format, __builtin_va_arg_pack() );
+        -:  916:    if (__retval >= 0)
+        -:  917:      __mingw_bos_ptr_chk(__stream, (size_t)__retval + 1, 1);
+        -:  918:    return __retval;
+        -:  919:  }
+        -:  920:  return __mingw_call_ms_sprintf( __stream, __format, __builtin_va_arg_pack() );
+        -:  921:}
+        -:  922:
+        -:  923:#endif /* __MINGW_FORTIFY_VA_ARG */
+        -:  924:
+        -:  925:#if __MINGW_FORTIFY_LEVEL > 0
+        -:  926:
+        -:  927:int __cdecl __mingw_call_ms_vsprintf(char * __restrict__, const char * __restrict__, va_list) __MINGW_ASM_CALL(vsprintf);
+        -:  928:
+        -:  929:__mingw_bos_extern_ovr
+        -:  930:__attribute__((__format__ (ms_printf, 2, 0))) __MINGW_ATTRIB_NONNULL(2)
+        -:  931:int vsprintf (char * __restrict__ __stream, const char * __restrict__ __format, va_list __local_argv)
+        -:  932:{
+        -:  933:  if (__mingw_bos_known(__stream)) {
+        -:  934:    int __retval = __ms_vsnprintf( __stream, __mingw_bos(__stream, 1), __format, __local_argv );
+        -:  935:    if (__retval >= 0)
+        -:  936:      __mingw_bos_ptr_chk(__stream, (size_t)__retval + 1, 1);
+        -:  937:    return __retval;
+        -:  938:  }
+        -:  939:  return __mingw_call_ms_vsprintf( __stream, __format, __local_argv );
+        -:  940:}
+        -:  941:
+        -:  942:#endif /* __MINGW_FORTIFY_LEVEL > 0 */
+        -:  943:
+        -:  944:#pragma pop_macro ("vsnprintf")
+        -:  945:#pragma pop_macro ("snprintf")
+        -:  946:#ifdef __GNUC__
+        -:  947:#pragma GCC diagnostic pop
+        -:  948:#endif
+        -:  949:#endif /* _UCRT */
+        -:  950:#endif /* __USE_MINGW_ANSI_STDIO */
+        -:  951:
+        -:  952:  _CRTIMP int __cdecl _vscprintf(const char * __restrict__ _Format,va_list _ArgList);
+        -:  953:
+        -:  954:  _CRTIMP int __cdecl _set_printf_count_output(int _Value);
+        -:  955:  _CRTIMP int __cdecl _get_printf_count_output(void);
+        -:  956:
+        -:  957:#ifndef _WSTDIO_DEFINED
+        -:  958:#define _WSTDIO_DEFINED
+        -:  959:
+        -:  960:/* __attribute__((__format__ (gnu_wscanf, 2, 3))) */ __MINGW_ATTRIB_NONNULL(2)
+        -:  961:  int __cdecl __mingw_swscanf(const wchar_t * __restrict__ _Src,const wchar_t * __restrict__ _Format,...);
+        -:  962:/* __attribute__((__format__ (gnu_wscanf, 2, 0))) */ __MINGW_ATTRIB_NONNULL(2)
+        -:  963:  int __cdecl __mingw_vswscanf (const wchar_t * __restrict__ _Str,const wchar_t * __restrict__ Format,va_list argp);
+        -:  964:/* __attribute__((__format__ (gnu_wscanf, 1, 2))) */ __MINGW_ATTRIB_NONNULL(1)
+        -:  965:  int __cdecl __mingw_wscanf(const wchar_t * __restrict__ _Format,...);
+        -:  966:/* __attribute__((__format__ (gnu_wscanf, 1, 0))) */ __MINGW_ATTRIB_NONNULL(1)
+        -:  967:  int __cdecl __mingw_vwscanf(const wchar_t * __restrict__ Format, va_list argp);
+        -:  968:/* __attribute__((__format__ (gnu_wscanf, 2, 3))) */ __MINGW_ATTRIB_NONNULL(2)
+        -:  969:  int __cdecl __mingw_fwscanf(FILE * __restrict__ _File,const wchar_t * __restrict__ _Format,...);
+        -:  970:/* __attribute__((__format__ (gnu_wscanf, 2, 0))) */ __MINGW_ATTRIB_NONNULL(2)
+        -:  971:  int __cdecl __mingw_vfwscanf (FILE * __restrict__ fp, const wchar_t * __restrict__ Format,va_list argp);
+        -:  972:
+        -:  973:/* __attribute__((__format__ (gnu_wprintf, 2, 3))) */ __MINGW_ATTRIB_NONNULL(2)
+        -:  974:  int __cdecl __mingw_fwprintf(FILE * __restrict__ _File,const wchar_t * __restrict__ _Format,...);
+        -:  975:/* __attribute__((__format__ (gnu_wprintf, 1, 2))) */ __MINGW_ATTRIB_NONNULL(1)
+        -:  976:  int __cdecl __mingw_wprintf(const wchar_t * __restrict__ _Format,...);
+        -:  977:/* __attribute__((__format__ (gnu_wprintf, 2, 0))) */__MINGW_ATTRIB_NONNULL(2)
+        -:  978:  int __cdecl __mingw_vfwprintf(FILE * __restrict__ _File,const wchar_t * __restrict__ _Format,va_list _ArgList);
+        -:  979:/*__attribute__((__format__ (gnu_wprintf, 1, 0))) */ __MINGW_ATTRIB_NONNULL(1)
+        -:  980:  int __cdecl __mingw_vwprintf(const wchar_t * __restrict__ _Format,va_list _ArgList);
+        -:  981:/* __attribute__((__format__ (gnu_wprintf, 3, 4))) */ __MINGW_ATTRIB_NONNULL(3)
+        -:  982:  int __cdecl __mingw_snwprintf (wchar_t * __restrict__ s, size_t n, const wchar_t * __restrict__ format, ...);
+        -:  983:/* __attribute__((__format__ (gnu_wprintf, 3, 0))) */ __MINGW_ATTRIB_NONNULL(3)
+        -:  984:  int __cdecl __mingw_vsnwprintf (wchar_t * __restrict__ , size_t, const wchar_t * __restrict__ , va_list);
+        -:  985:/* __attribute__((__format__ (gnu_wprintf, 2, 3))) */ __MINGW_ATTRIB_NONNULL(2)
+        -:  986:  int __cdecl __mingw_swprintf(wchar_t * __restrict__ , const wchar_t * __restrict__ , ...);
+        -:  987:/* __attribute__((__format__ (gnu_wprintf, 2, 0))) */ __MINGW_ATTRIB_NONNULL(2)
+        -:  988:  int __cdecl __mingw_vswprintf(wchar_t * __restrict__ , const wchar_t * __restrict__ ,va_list);
+        -:  989:
+        -:  990:/* __attribute__((__format__ (ms_wscanf, 2, 3))) */ __MINGW_ATTRIB_NONNULL(2)
+        -:  991:  int __cdecl __ms_swscanf(const wchar_t * __restrict__ _Src,const wchar_t * __restrict__ _Format,...);
+        -:  992:/* __attribute__((__format__ (ms_wscanf, 1, 2))) */ __MINGW_ATTRIB_NONNULL(1)
+        -:  993:  int __cdecl __ms_wscanf(const wchar_t * __restrict__ _Format,...);
+        -:  994:/* __attribute__((__format__ (ms_wscanf, 2, 3))) */ __MINGW_ATTRIB_NONNULL(2)
+        -:  995:  int __cdecl __ms_fwscanf(FILE * __restrict__ _File,const wchar_t * __restrict__ _Format,...);
+        -:  996:
+        -:  997:/* __attribute__((__format__ (ms_wprintf, 2, 3))) */ __MINGW_ATTRIB_NONNULL(2)
+        -:  998:  int __cdecl __ms_fwprintf(FILE * __restrict__ _File,const wchar_t * __restrict__ _Format,...);
+        -:  999:/* __attribute__((__format__ (ms_wprintf, 1, 2))) */ __MINGW_ATTRIB_NONNULL(1)
+        -: 1000:  int __cdecl __ms_wprintf(const wchar_t * __restrict__ _Format,...);
+        -: 1001:/* __attribute__((__format__ (ms_wprintf, 2, 0))) */__MINGW_ATTRIB_NONNULL(2)
+        -: 1002:  int __cdecl __ms_vfwprintf(FILE * __restrict__ _File,const wchar_t * __restrict__ _Format,va_list _ArgList);
+        -: 1003:/*__attribute__((__format__ (ms_wprintf, 1, 0))) */ __MINGW_ATTRIB_NONNULL(1)
+        -: 1004:  int __cdecl __ms_vwprintf(const wchar_t * __restrict__ _Format,va_list _ArgList);
+        -: 1005:/* __attribute__((__format__ (ms_wprintf, 2, 3))) */ __MINGW_ATTRIB_NONNULL(2)
+        -: 1006:  int __cdecl __ms_swprintf(wchar_t * __restrict__ , const wchar_t * __restrict__ , ...);
+        -: 1007:/* __attribute__((__format__ (ms_wprintf, 2, 0))) */ __MINGW_ATTRIB_NONNULL(2)
+        -: 1008:  int __cdecl __ms_vswprintf(wchar_t * __restrict__ , const wchar_t * __restrict__ ,va_list);
+        -: 1009:
+        -: 1010:#ifdef _UCRT
+        -: 1011:  int __cdecl __stdio_common_vswprintf(unsigned __int64 options, wchar_t *str, size_t len, const wchar_t *format, _locale_t locale, va_list valist);
+        -: 1012:  int __cdecl __stdio_common_vfwprintf(unsigned __int64 options, FILE *file, const wchar_t *format, _locale_t locale, va_list valist);
+        -: 1013:  int __cdecl __stdio_common_vswscanf(unsigned __int64 options, const wchar_t *input, size_t length, const wchar_t *format, _locale_t locale, va_list valist);
+        -: 1014:  int __cdecl __stdio_common_vfwscanf(unsigned __int64 options, FILE *file, const wchar_t *format, _locale_t locale, va_list valist);
+        -: 1015:#endif
+        -: 1016:
+        -: 1017:#if __USE_MINGW_ANSI_STDIO && !defined(_CRTBLD)
+        -: 1018:/*
+        -: 1019: * User has expressed a preference for C99 conformance...
+        -: 1020: */
+        -: 1021:
+        -: 1022:__mingw_ovr
+        -: 1023:/* __attribute__((__format__ (gnu_wscanf, 2, 3))) */ __MINGW_ATTRIB_NONNULL(2)
+        -: 1024:int swscanf(const wchar_t *__source, const wchar_t *__format, ...)
+        -: 1025:{
+        -: 1026:  int __retval;
+        -: 1027:  __builtin_va_list __local_argv; __builtin_va_start( __local_argv, __format );
+        -: 1028:  __retval = __mingw_vswscanf( __source, __format, __local_argv );
+        -: 1029:  __builtin_va_end( __local_argv );
+        -: 1030:  return __retval;
+        -: 1031:}
+        -: 1032:
+        -: 1033:__mingw_ovr
+        -: 1034:/* __attribute__((__format__ (gnu_wscanf, 1, 2))) */ __MINGW_ATTRIB_NONNULL(1)
+        -: 1035:int wscanf(const wchar_t *__format, ...)
+        -: 1036:{
+        -: 1037:  int __retval;
+        -: 1038:  __builtin_va_list __local_argv; __builtin_va_start( __local_argv, __format );
+        -: 1039:  __retval = __mingw_vfwscanf( stdin, __format, __local_argv );
+        -: 1040:  __builtin_va_end( __local_argv );
+        -: 1041:  return __retval;
+        -: 1042:}
+        -: 1043:
+        -: 1044:__mingw_ovr
+        -: 1045:/* __attribute__((__format__ (gnu_wscanf, 2, 3))) */ __MINGW_ATTRIB_NONNULL(2)
+        -: 1046:int fwscanf(FILE *__stream, const wchar_t *__format, ...)
+        -: 1047:{
+        -: 1048:  int __retval;
+        -: 1049:  __builtin_va_list __local_argv; __builtin_va_start( __local_argv, __format );
+        -: 1050:  __retval = __mingw_vfwscanf( __stream, __format, __local_argv );
+        -: 1051:  __builtin_va_end( __local_argv );
+        -: 1052:  return __retval;
+        -: 1053:}
+        -: 1054:
+        -: 1055:#ifndef __NO_ISOCEXT  /* externs in libmingwex.a */
+        -: 1056:__mingw_ovr
+        -: 1057:/* __attribute__((__format__ (gnu_wscanf, 2, 0))) */ __MINGW_ATTRIB_NONNULL(2)
+        -: 1058:int vswscanf (const wchar_t * __restrict__ __source, const wchar_t * __restrict__ __format, __builtin_va_list __local_argv)
+        -: 1059:{
+        -: 1060:  return __mingw_vswscanf( __source, __format, __local_argv );
+        -: 1061:}
+        -: 1062:
+        -: 1063:__mingw_ovr
+        -: 1064:/* __attribute__((__format__ (gnu_wscanf, 1, 0))) */ __MINGW_ATTRIB_NONNULL(1)
+        -: 1065:int vwscanf(const wchar_t *__format,  __builtin_va_list __local_argv)
+        -: 1066:{
+        -: 1067:  return __mingw_vfwscanf( stdin, __format, __local_argv );
+        -: 1068:}
+        -: 1069:
+        -: 1070:__mingw_ovr
+        -: 1071:/* __attribute__((__format__ (gnu_wscanf, 2, 0))) */ __MINGW_ATTRIB_NONNULL(2)
+        -: 1072:int vfwscanf (FILE *__stream,  const wchar_t *__format, __builtin_va_list __local_argv)
+        -: 1073:{
+        -: 1074:  return __mingw_vfwscanf( __stream, __format, __local_argv );
+        -: 1075:}
+        -: 1076:#endif /* __NO_ISOCEXT */
+        -: 1077:
+        -: 1078:
+        -: 1079:
+        -: 1080:__mingw_ovr
+        -: 1081:/* __attribute__((__format__ (gnu_wprintf, 2, 3))) */ __MINGW_ATTRIB_NONNULL(2)
+        -: 1082:int fwprintf (FILE *__stream, const wchar_t *__format, ...)
+        -: 1083:{
+        -: 1084:  int __retval;
+        -: 1085:  __builtin_va_list __local_argv; __builtin_va_start( __local_argv, __format );
+        -: 1086:  __retval = __mingw_vfwprintf( __stream, __format, __local_argv );
+        -: 1087:  __builtin_va_end( __local_argv );
+        -: 1088:  return __retval;
+        -: 1089:}
+        -: 1090:
+        -: 1091:__mingw_ovr
+        -: 1092:/* __attribute__((__format__ (gnu_wprintf, 1, 2))) */ __MINGW_ATTRIB_NONNULL(1)
+        -: 1093:int wprintf (const wchar_t *__format, ...)
+        -: 1094:{
+        -: 1095:  int __retval;
+        -: 1096:  __builtin_va_list __local_argv; __builtin_va_start( __local_argv, __format );
+        -: 1097:  __retval = __mingw_vfwprintf( stdout, __format, __local_argv );
+        -: 1098:  __builtin_va_end( __local_argv );
+        -: 1099:  return __retval;
+        -: 1100:}
+        -: 1101:
+        -: 1102:__mingw_ovr
+        -: 1103:/* __attribute__((__format__ (gnu_wprintf, 2, 0))) */ __MINGW_ATTRIB_NONNULL(2)
+        -: 1104:int vfwprintf (FILE *__stream, const wchar_t *__format, __builtin_va_list __local_argv)
+        -: 1105:{
+        -: 1106:  return __mingw_vfwprintf( __stream, __format, __local_argv );
+        -: 1107:}
+        -: 1108:
+        -: 1109:__mingw_ovr
+        -: 1110:/* __attribute__((__format__ (gnu_wprintf, 1, 0))) */ __MINGW_ATTRIB_NONNULL(1)
+        -: 1111:int vwprintf (const wchar_t *__format, __builtin_va_list __local_argv)
+        -: 1112:{
+        -: 1113:  return __mingw_vfwprintf( stdout, __format, __local_argv );
+        -: 1114:}
+        -: 1115:
+        -: 1116:#ifndef __NO_ISOCEXT  /* externs in libmingwex.a */
+        -: 1117:
+        -: 1118:#if __MINGW_FORTIFY_VA_ARG
+        -: 1119:
+        -: 1120:__mingw_bos_ovr
+        -: 1121:/* __attribute__((__format__ (gnu_wprintf, 3, 4))) */ __MINGW_ATTRIB_NONNULL(3)
+        -: 1122:int snwprintf (wchar_t *__stream, size_t __n, const wchar_t *__format, ...)
+        -: 1123:{
+        -: 1124:  __mingw_bos_ptr_chk_warn(__stream, __n * sizeof(wchar_t), 1);
+        -: 1125:  return __mingw_snwprintf( __stream, __n, __format, __builtin_va_arg_pack() );
+        -: 1126:}
+        -: 1127:
+        -: 1128:#else /* !__MINGW_FORTIFY_VA_ARG */
+        -: 1129:
+        -: 1130:__mingw_ovr
+        -: 1131:/* __attribute__((__format__ (gnu_wprintf, 3, 4))) */ __MINGW_ATTRIB_NONNULL(3)
+        -: 1132:int snwprintf (wchar_t *__stream, size_t __n, const wchar_t *__format, ...)
+        -: 1133:{
+        -: 1134:  int __retval;
+        -: 1135:  __builtin_va_list __local_argv; __builtin_va_start( __local_argv, __format );
+        -: 1136:  __retval = __mingw_vsnwprintf( __stream, __n, __format, __local_argv );
+        -: 1137:  __builtin_va_end( __local_argv );
+        -: 1138:  return __retval;
+        -: 1139:}
+        -: 1140:
+        -: 1141:#endif /* __MINGW_FORTIFY_VA_ARG */
+        -: 1142:
+        -: 1143:__mingw_bos_ovr
+        -: 1144:/* __attribute__((__format__ (gnu_wprintf, 3, 0))) */ __MINGW_ATTRIB_NONNULL(3)
+        -: 1145:int vsnwprintf (wchar_t *__stream, size_t __n, const wchar_t *__format, __builtin_va_list __local_argv)
+        -: 1146:{
+        -: 1147:#if __MINGW_FORTIFY_LEVEL > 0
+        -: 1148:  __mingw_bos_ptr_chk_warn(__stream, __n * sizeof(wchar_t), 1);
+        -: 1149:#endif
+        -: 1150:  return __mingw_vsnwprintf( __stream, __n, __format, __local_argv );
+        -: 1151:}
+        -: 1152:#endif /* __NO_ISOCEXT */
+        -: 1153:
+        -: 1154:#else /* !__USE_MINGW_ANSI_STDIO */
+        -: 1155:
+        -: 1156:#ifdef _UCRT
+        -: 1157:  __mingw_ovr
+        -: 1158:  int __cdecl fwscanf(FILE * __restrict__ _File,const wchar_t * __restrict__ _Format,...) __MINGW_ATTRIB_DEPRECATED_SEC_WARN
+        -: 1159:  {
+        -: 1160:    __builtin_va_list __ap;
+        -: 1161:    int __ret;
+        -: 1162:    __builtin_va_start(__ap, _Format);
+        -: 1163:    __ret = __stdio_common_vfwscanf(_CRT_INTERNAL_LOCAL_SCANF_OPTIONS, _File, _Format, NULL, __ap);
+        -: 1164:    __builtin_va_end(__ap);
+        -: 1165:    return __ret;
+        -: 1166:  }
+        -: 1167:  __mingw_ovr
+        -: 1168:  int __cdecl swscanf(const wchar_t * __restrict__ _Src,const wchar_t * __restrict__ _Format,...) __MINGW_ATTRIB_DEPRECATED_SEC_WARN
+        -: 1169:  {
+        -: 1170:    __builtin_va_list __ap;
+        -: 1171:    int __ret;
+        -: 1172:    __builtin_va_start(__ap, _Format);
+        -: 1173:    __ret = __stdio_common_vswscanf(_CRT_INTERNAL_LOCAL_SCANF_OPTIONS, _Src, (size_t)-1, _Format, NULL, __ap);
+        -: 1174:    __builtin_va_end(__ap);
+        -: 1175:    return __ret;
+        -: 1176:  }
+        -: 1177:  __mingw_ovr
+        -: 1178:  int __cdecl wscanf(const wchar_t * __restrict__ _Format,...) __MINGW_ATTRIB_DEPRECATED_SEC_WARN
+        -: 1179:  {
+        -: 1180:    __builtin_va_list __ap;
+        -: 1181:    int __ret;
+        -: 1182:    __builtin_va_start(__ap, _Format);
+        -: 1183:    __ret = __stdio_common_vfwscanf(_CRT_INTERNAL_LOCAL_SCANF_OPTIONS, stdin, _Format, NULL, __ap);
+        -: 1184:    __builtin_va_end(__ap);
+        -: 1185:    return __ret;
+        -: 1186:  }
+        -: 1187:  __mingw_ovr
+        -: 1188:  __MINGW_ATTRIB_NONNULL(2)
+        -: 1189:  int vfwscanf (FILE *__stream,  const wchar_t *__format, va_list __local_argv)
+        -: 1190:  {
+        -: 1191:    return __stdio_common_vfwscanf(_CRT_INTERNAL_LOCAL_SCANF_OPTIONS, __stream, __format, NULL, __local_argv);
+        -: 1192:  }
+        -: 1193:
+        -: 1194:  __mingw_ovr
+        -: 1195:  __MINGW_ATTRIB_NONNULL(2)
+        -: 1196:  int vswscanf (const wchar_t * __restrict__ __source, const wchar_t * __restrict__ __format, va_list __local_argv)
+        -: 1197:  {
+        -: 1198:    return __stdio_common_vswscanf(_CRT_INTERNAL_LOCAL_SCANF_OPTIONS, __source, (size_t)-1, __format, NULL, __local_argv);
+        -: 1199:  }
+        -: 1200:  __mingw_ovr
+        -: 1201:  __MINGW_ATTRIB_NONNULL(1)
+        -: 1202:  int vwscanf(const wchar_t *__format, va_list __local_argv)
+        -: 1203:  {
+        -: 1204:    return __stdio_common_vfwscanf(_CRT_INTERNAL_LOCAL_SCANF_OPTIONS, stdin, __format, NULL, __local_argv);
+        -: 1205:  }
+        -: 1206:
+        -: 1207:  __mingw_static_ovr
+        -: 1208:  int __cdecl fwprintf(FILE * __restrict__ _File,const wchar_t * __restrict__ _Format,...)
+        -: 1209:  {
+        -: 1210:    __builtin_va_list __ap;
+        -: 1211:    int __ret;
+        -: 1212:    __builtin_va_start(__ap, _Format);
+        -: 1213:    __ret = __stdio_common_vfwprintf(_CRT_INTERNAL_LOCAL_PRINTF_OPTIONS, _File, _Format, NULL, __ap);
+        -: 1214:    __builtin_va_end(__ap);
+        -: 1215:    return __ret;
+        -: 1216:  }
+        -: 1217:  __mingw_ovr
+        -: 1218:  int __cdecl wprintf(const wchar_t * __restrict__ _Format,...)
+        -: 1219:  {
+        -: 1220:    __builtin_va_list __ap;
+        -: 1221:    int __ret;
+        -: 1222:    __builtin_va_start(__ap, _Format);
+        -: 1223:    __ret = __stdio_common_vfwprintf(_CRT_INTERNAL_LOCAL_PRINTF_OPTIONS, stdout, _Format, NULL, __ap);
+        -: 1224:    __builtin_va_end(__ap);
+        -: 1225:    return __ret;
+        -: 1226:  }
+        -: 1227:  __mingw_ovr
+        -: 1228:  int __cdecl vfwprintf(FILE * __restrict__ _File,const wchar_t * __restrict__ _Format,va_list _ArgList)
+        -: 1229:  {
+        -: 1230:    return __stdio_common_vfwprintf(_CRT_INTERNAL_LOCAL_PRINTF_OPTIONS, _File, _Format, NULL, _ArgList);
+        -: 1231:  }
+        -: 1232:  __mingw_ovr
+        -: 1233:  int __cdecl vwprintf(const wchar_t * __restrict__ _Format,va_list _ArgList)
+        -: 1234:  {
+        -: 1235:    return __stdio_common_vfwprintf(_CRT_INTERNAL_LOCAL_PRINTF_OPTIONS, stdout, _Format, NULL, _ArgList);
+        -: 1236:  }
+        -: 1237:#else
+        -: 1238:
+        -: 1239:  int __cdecl fwscanf(FILE * __restrict__ _File,const wchar_t * __restrict__ _Format,...) __MINGW_ATTRIB_DEPRECATED_SEC_WARN;
+        -: 1240:  int __cdecl swscanf(const wchar_t * __restrict__ _Src,const wchar_t * __restrict__ _Format,...) __MINGW_ATTRIB_DEPRECATED_SEC_WARN;
+        -: 1241:  int __cdecl wscanf(const wchar_t * __restrict__ _Format,...) __MINGW_ATTRIB_DEPRECATED_SEC_WARN;
+        -: 1242:#ifndef __NO_ISOCEXT  /* externs in libmingwex.a */
+        -: 1243:  int __cdecl __ms_vwscanf (const wchar_t * __restrict__ , va_list);
+        -: 1244:  int __cdecl __ms_vfwscanf (FILE * __restrict__ ,const wchar_t * __restrict__ ,va_list);
+        -: 1245:  int __cdecl __ms_vswscanf (const wchar_t * __restrict__ ,const wchar_t * __restrict__ ,va_list);
+        -: 1246:
+        -: 1247:  __mingw_ovr
+        -: 1248:  __MINGW_ATTRIB_NONNULL(2)
+        -: 1249:  int vfwscanf (FILE *__stream,  const wchar_t *__format, __builtin_va_list __local_argv)
+        -: 1250:  {
+        -: 1251:    return __ms_vfwscanf (__stream, __format, __local_argv);
+        -: 1252:  }
+        -: 1253:
+        -: 1254:  __mingw_ovr
+        -: 1255:  __MINGW_ATTRIB_NONNULL(2)
+        -: 1256:  int vswscanf (const wchar_t * __restrict__ __source, const wchar_t * __restrict__ __format, __builtin_va_list __local_argv)
+        -: 1257:  {
+        -: 1258:    return __ms_vswscanf( __source, __format, __local_argv );
+        -: 1259:  }
+        -: 1260:  __mingw_ovr
+        -: 1261:  __MINGW_ATTRIB_NONNULL(1)
+        -: 1262:  int vwscanf(const wchar_t *__format,  __builtin_va_list __local_argv)
+        -: 1263:  {
+        -: 1264:    return __ms_vwscanf (__format, __local_argv);
+        -: 1265:  }
+        -: 1266:
+        -: 1267:#endif /* __NO_ISOCEXT */
+        -: 1268:
+        -: 1269:  int __cdecl fwprintf(FILE * __restrict__ _File,const wchar_t * __restrict__ _Format,...);
+        -: 1270:  int __cdecl wprintf(const wchar_t * __restrict__ _Format,...);
+        -: 1271:  int __cdecl vfwprintf(FILE * __restrict__ _File,const wchar_t * __restrict__ _Format,va_list _ArgList);
+        -: 1272:  int __cdecl vwprintf(const wchar_t * __restrict__ _Format,va_list _ArgList);
+        -: 1273:#endif /* _UCRT */
+        -: 1274:#endif /* __USE_MINGW_ANSI_STDIO */
+        -: 1275:
+        -: 1276:#ifndef WEOF
+        -: 1277:#define WEOF (wint_t)(0xFFFF)
+        -: 1278:#endif
+        -: 1279:
+        -: 1280:#ifdef _POSIX_
+        -: 1281:  _CRTIMP FILE *__cdecl _wfsopen(const wchar_t *_Filename,const wchar_t *_Mode);
+        -: 1282:#else
+        -: 1283:  _CRTIMP FILE *__cdecl _wfsopen(const wchar_t *_Filename,const wchar_t *_Mode,int _ShFlag);
+        -: 1284:#endif
+        -: 1285:
+        -: 1286:  wint_t __cdecl fgetwc(FILE *_File);
+        -: 1287:  _CRTIMP wint_t __cdecl _fgetwchar(void);
+        -: 1288:  wint_t __cdecl fputwc(wchar_t _Ch,FILE *_File);
+        -: 1289:  _CRTIMP wint_t __cdecl _fputwchar(wchar_t _Ch);
+        -: 1290:  wint_t __cdecl getwc(FILE *_File);
+        -: 1291:  wint_t __cdecl getwchar(void);
+        -: 1292:  wint_t __cdecl putwc(wchar_t _Ch,FILE *_File);
+        -: 1293:  wint_t __cdecl putwchar(wchar_t _Ch);
+        -: 1294:  wint_t __cdecl ungetwc(wint_t _Ch,FILE *_File);
+        -: 1295:  wchar_t *__cdecl fgetws(wchar_t * __restrict__ _Dst,int _SizeInWords,FILE * __restrict__ _File);
+        -: 1296:  int __cdecl fputws(const wchar_t * __restrict__ _Str,FILE * __restrict__ _File);
+        -: 1297:  _CRTIMP wchar_t *__cdecl _getws(wchar_t *_String) __MINGW_ATTRIB_DEPRECATED_SEC_WARN;
+        -: 1298:  _CRTIMP int __cdecl _putws(const wchar_t *_Str);
+        -: 1299:
+        -: 1300:#ifdef _UCRT
+        -: 1301:  __mingw_ovr
+        -: 1302:  int __cdecl _scwprintf(const wchar_t * __restrict__ _Format,...)
+        -: 1303:  {
+        -: 1304:    __builtin_va_list __ap;
+        -: 1305:    int __ret;
+        -: 1306:    __builtin_va_start(__ap, _Format);
+        -: 1307:    __ret = __stdio_common_vswprintf(_CRT_INTERNAL_LOCAL_PRINTF_OPTIONS | _CRT_INTERNAL_PRINTF_STANDARD_SNPRINTF_BEHAVIOR, NULL, 0, _Format, NULL, __ap);
+        -: 1308:    __builtin_va_end(__ap);
+        -: 1309:    return __ret;
+        -: 1310:  }
+        -: 1311:  __mingw_static_ovr
+        -: 1312:  int __cdecl _snwprintf(wchar_t * __restrict__ _Dest,size_t _Count,const wchar_t * __restrict__ _Format,...) __MINGW_ATTRIB_DEPRECATED_SEC_WARN
+        -: 1313:  {
+        -: 1314:    __builtin_va_list __ap;
+        -: 1315:    int __ret;
+        -: 1316:    __builtin_va_start(__ap, _Format);
+        -: 1317:    __ret = __stdio_common_vswprintf(_CRT_INTERNAL_LOCAL_PRINTF_OPTIONS | _CRT_INTERNAL_PRINTF_LEGACY_VSPRINTF_NULL_TERMINATION, _Dest, _Count, _Format, NULL, __ap);
+        -: 1318:    __builtin_va_end(__ap);
+        -: 1319:    return __ret;
+        -: 1320:  }
+        -: 1321:  int __cdecl _vsnwprintf(wchar_t * __restrict__ _Dest,size_t _Count,const wchar_t * __restrict__ _Format,va_list _Args) __MINGW_ATTRIB_DEPRECATED_SEC_WARN;
+        -: 1322:
+        -: 1323:#if __USE_MINGW_ANSI_STDIO == 0
+        -: 1324:  __mingw_ovr
+        -: 1325:  int snwprintf (wchar_t * __restrict__ s, size_t n, const wchar_t * __restrict__ format, ...)
+        -: 1326:  {
+        -: 1327:    __builtin_va_list __ap;
+        -: 1328:    int __ret;
+        -: 1329:    __builtin_va_start(__ap, format);
+        -: 1330:    __ret = __stdio_common_vswprintf(_CRT_INTERNAL_LOCAL_PRINTF_OPTIONS | _CRT_INTERNAL_PRINTF_STANDARD_SNPRINTF_BEHAVIOR, s, n, format, NULL, __ap);
+        -: 1331:    __builtin_va_end(__ap);
+        -: 1332:    return __ret;
+        -: 1333:  }
+        -: 1334:  __mingw_ovr
+        -: 1335:  int __cdecl vsnwprintf (wchar_t * __restrict__ s, size_t n, const wchar_t * __restrict__ format, va_list arg)
+        -: 1336:  {
+        -: 1337:    int __ret = __stdio_common_vswprintf(_CRT_INTERNAL_LOCAL_PRINTF_OPTIONS, s, n, format, NULL, arg);
+        -: 1338:    return __ret < 0 ? -1 : __ret;
+        -: 1339:  }
+        -: 1340:#endif
+        -: 1341:
+        -: 1342:  __mingw_ovr
+        -: 1343:  int __cdecl _swprintf(wchar_t * __restrict__ _Dest,const wchar_t * __restrict__ _Format,...)
+        -: 1344:  {
+        -: 1345:    __builtin_va_list __ap;
+        -: 1346:    int __ret;
+        -: 1347:    __builtin_va_start(__ap, _Format);
+        -: 1348:    __ret = __stdio_common_vswprintf(_CRT_INTERNAL_LOCAL_PRINTF_OPTIONS, _Dest, (size_t)-1, _Format, NULL, __ap);
+        -: 1349:    __builtin_va_end(__ap);
+        -: 1350:    return __ret;
+        -: 1351:  }
+        -: 1352:  __mingw_ovr
+        -: 1353:  int __cdecl _vswprintf(wchar_t * __restrict__ _Dest,const wchar_t * __restrict__ _Format,va_list _Args)
+        -: 1354:  {
+        -: 1355:    return __stdio_common_vswprintf(_CRT_INTERNAL_LOCAL_PRINTF_OPTIONS, _Dest, (size_t)-1, _Format, NULL, _Args);
+        -: 1356:  }
+        -: 1357:
+        -: 1358:  __mingw_ovr
+        -: 1359:  int __cdecl _vscwprintf(const wchar_t * __restrict__ _Format, va_list _ArgList)
+        -: 1360:  {
+        -: 1361:      int _Result = __stdio_common_vswprintf(_CRT_INTERNAL_PRINTF_STANDARD_SNPRINTF_BEHAVIOR, NULL, 0, _Format, NULL, _ArgList);
+        -: 1362:      return _Result < 0 ? -1 : _Result;
+        -: 1363:  }
+        -: 1364:#else
+        -: 1365:  _CRTIMP int __cdecl _scwprintf(const wchar_t * __restrict__ _Format,...);
+        -: 1366:  _CRTIMP int __cdecl _swprintf_c(wchar_t * __restrict__ _DstBuf,size_t _SizeInWords,const wchar_t * __restrict__ _Format,...);
+        -: 1367:  _CRTIMP int __cdecl _vswprintf_c(wchar_t * __restrict__ _DstBuf,size_t _SizeInWords,const wchar_t * __restrict__ _Format,va_list _ArgList);
+        -: 1368:  _CRTIMP int __cdecl _snwprintf(wchar_t * __restrict__ _Dest,size_t _Count,const wchar_t * __restrict__ _Format,...) __MINGW_ATTRIB_DEPRECATED_SEC_WARN;
+        -: 1369:  _CRTIMP int __cdecl _vsnwprintf(wchar_t * __restrict__ _Dest,size_t _Count,const wchar_t * __restrict__ _Format,va_list _Args) __MINGW_ATTRIB_DEPRECATED_SEC_WARN;
+        -: 1370:  _CRTIMP int __cdecl _vscwprintf(const wchar_t * __restrict__ _Format,va_list _ArgList);
+        -: 1371:
+        -: 1372:#ifndef __NO_ISOCEXT  /* externs in libmingwex.a */
+        -: 1373:
+        -: 1374:#if __USE_MINGW_ANSI_STDIO == 0
+        -: 1375:#pragma push_macro("snwprintf")
+        -: 1376:#pragma push_macro("vsnwprintf")
+        -: 1377:# undef snwprintf
+        -: 1378:# undef vsnwprintf
+        -: 1379:  int __cdecl __ms_snwprintf (wchar_t * __restrict__ s, size_t n, const wchar_t * __restrict__ format, ...);
+        -: 1380:  int __cdecl __ms_vsnwprintf (wchar_t * __restrict__ , size_t, const wchar_t * __restrict__ , va_list);
+        -: 1381:  __mingw_ovr
+        -: 1382:  int snwprintf (wchar_t * __restrict__ s, size_t n, const wchar_t * __restrict__ format, ...)
+        -: 1383:  {
+        -: 1384:    int r;
+        -: 1385:    va_list argp;
+        -: 1386:    __builtin_va_start (argp, format);
+        -: 1387:    r = _vsnwprintf (s, n, format, argp);
+        -: 1388:    __builtin_va_end (argp);
+        -: 1389:    return r;
+        -: 1390:  }
+        -: 1391:  __mingw_ovr
+        -: 1392:  int __cdecl vsnwprintf (wchar_t * __restrict__ s, size_t n, const wchar_t * __restrict__ format, va_list arg)
+        -: 1393:  {
+        -: 1394:    return _vsnwprintf(s,n,format,arg);
+        -: 1395:  }
+        -: 1396:#pragma pop_macro ("vsnwprintf")
+        -: 1397:#pragma pop_macro ("snwprintf")
+        -: 1398:#endif
+        -: 1399:
+        -: 1400:#endif /* ! __NO_ISOCEXT */
+        -: 1401:  _CRTIMP int __cdecl _swprintf(wchar_t * __restrict__ _Dest,const wchar_t * __restrict__ _Format,...);
+        -: 1402:  _CRTIMP int __cdecl _vswprintf(wchar_t * __restrict__ _Dest,const wchar_t * __restrict__ _Format,va_list _Args);
+        -: 1403:#endif /* _UCRT */
+        -: 1404:
+        -: 1405:#ifndef RC_INVOKED
+        -: 1406:#include <swprintf.inl>
+        -: 1407:#endif
+        -: 1408:
+        -: 1409:#ifdef _CRT_NON_CONFORMING_SWPRINTFS
+        -: 1410:#ifndef __cplusplus
+        -: 1411:#define _swprintf_l __swprintf_l
+        -: 1412:#define _vswprintf_l __vswprintf_l
+        -: 1413:#endif
+        -: 1414:#endif
+        -: 1415:
+        -: 1416:  _CRTIMP wchar_t *__cdecl _wtempnam(const wchar_t *_Directory,const wchar_t *_FilePrefix);
+        -: 1417:  _CRTIMP int __cdecl _snwscanf(const wchar_t * __restrict__ _Src,size_t _MaxCount,const wchar_t * __restrict__ _Format,...);
+        -: 1418:  _CRTIMP FILE *__cdecl _wfdopen(int _FileHandle ,const wchar_t *_Mode);
+        -: 1419:  _CRTIMP FILE *__cdecl _wfopen(const wchar_t * __restrict__ _Filename,const wchar_t *__restrict__  _Mode) __MINGW_ATTRIB_DEPRECATED_SEC_WARN;
+        -: 1420:  _CRTIMP FILE *__cdecl _wfreopen(const wchar_t * __restrict__ _Filename,const wchar_t * __restrict__ _Mode,FILE * __restrict__ _OldFile) __MINGW_ATTRIB_DEPRECATED_SEC_WARN;
+        -: 1421:
+        -: 1422:#ifndef _CRT_WPERROR_DEFINED
+        -: 1423:#define _CRT_WPERROR_DEFINED
+        -: 1424:  _CRTIMP void __cdecl _wperror(const wchar_t *_ErrMsg);
+        -: 1425:#endif
+        -: 1426:  _CRTIMP FILE *__cdecl _wpopen(const wchar_t *_Command,const wchar_t *_Mode);
+        -: 1427:#if !defined(NO_OLDNAMES) && !defined(wpopen)
+        -: 1428:#define wpopen	_wpopen
+        -: 1429:#endif
+        -: 1430:
+        -: 1431:  _CRTIMP int __cdecl _wremove(const wchar_t *_Filename);
+        -: 1432:  _CRTIMP wchar_t *__cdecl _wtmpnam(wchar_t *_Buffer);
+        -: 1433:#if __MSVCRT_VERSION__ >= 0x800
+        -: 1434:  _CRTIMP wint_t __cdecl _fgetwc_nolock(FILE *_File);
+        -: 1435:  _CRTIMP wint_t __cdecl _fputwc_nolock(wchar_t _Ch,FILE *_File);
+        -: 1436:  _CRTIMP wint_t __cdecl _ungetwc_nolock(wint_t _Ch,FILE *_File);
+        -: 1437:#endif
+        -: 1438:
+        -: 1439:#undef _CRT_GETPUTWCHAR_NOINLINE
+        -: 1440:
+        -: 1441:#if !defined(__cplusplus) || defined(_CRT_GETPUTWCHAR_NOINLINE) || defined (__CRT__NO_INLINE)
+        -: 1442:#define getwchar() fgetwc(stdin)
+        -: 1443:#define putwchar(_c) fputwc((_c),stdout)
+        -: 1444:#else
+        -: 1445:  __CRT_INLINE wint_t __cdecl getwchar() {return (fgetwc(stdin)); }
+        -: 1446:  __CRT_INLINE wint_t __cdecl putwchar(wchar_t _C) {return (fputwc(_C,stdout)); }
+        -: 1447:#endif
+        -: 1448:
+        -: 1449:#define getwc(_stm) fgetwc(_stm)
+        -: 1450:#define putwc(_c,_stm) fputwc(_c,_stm)
+        -: 1451:#if __MSVCRT_VERSION__ >= 0x800
+        -: 1452:#define _putwc_nolock(_c,_stm) _fputwc_nolock(_c,_stm)
+        -: 1453:#define _getwc_nolock(_c) _fgetwc_nolock(_c)
+        -: 1454:#endif
+        -: 1455:#endif
+        -: 1456:
+        -: 1457:#define _STDIO_DEFINED
+        -: 1458:#endif
+        -: 1459:
+        -: 1460:#ifdef _UCRT
+        -: 1461:  _CRTIMP int __cdecl _fgetc_nolock(FILE *_File);
+        -: 1462:  _CRTIMP int __cdecl _fputc_nolock(int _Char, FILE *_File);
+        -: 1463:  _CRTIMP int __cdecl _getc_nolock(FILE *_File);
+        -: 1464:  _CRTIMP int __cdecl _putc_nolock(int _Char, FILE *_File);
+        -: 1465:#else
+        -: 1466:#define _fgetc_nolock(_stream) (--(_stream)->_cnt >= 0 ? 0xff & *(_stream)->_ptr++ : _filbuf(_stream))
+        -: 1467:#define _fputc_nolock(_c,_stream) (--(_stream)->_cnt >= 0 ? 0xff & (*(_stream)->_ptr++ = (char)(_c)) : _flsbuf((_c),(_stream)))
+        -: 1468:#define _getc_nolock(_stream) _fgetc_nolock(_stream)
+        -: 1469:#define _putc_nolock(_c,_stream) _fputc_nolock(_c,_stream)
+        -: 1470:#endif
+        -: 1471:#define _getchar_nolock() _getc_nolock(stdin)
+        -: 1472:#define _putchar_nolock(_c) _putc_nolock((_c),stdout)
+        -: 1473:#define _getwchar_nolock() _getwc_nolock(stdin)
+        -: 1474:#define _putwchar_nolock(_c) _putwc_nolock((_c),stdout)
+        -: 1475:
+        -: 1476:  _CRTIMP void __cdecl _lock_file(FILE *_File);
+        -: 1477:  _CRTIMP void __cdecl _unlock_file(FILE *_File);
+        -: 1478:#if __MSVCRT_VERSION__ >= 0x800
+        -: 1479:  _CRTIMP int __cdecl _fclose_nolock(FILE *_File);
+        -: 1480:  _CRTIMP int __cdecl _fflush_nolock(FILE *_File);
+        -: 1481:  _CRTIMP size_t __cdecl _fread_nolock(void * __restrict__ _DstBuf,size_t _ElementSize,size_t _Count,FILE * __restrict__ _File);
+        -: 1482:  _CRTIMP int __cdecl _fseek_nolock(FILE *_File,long _Offset,int _Origin);
+        -: 1483:  _CRTIMP long __cdecl _ftell_nolock(FILE *_File);
+        -: 1484:  __MINGW_EXTENSION _CRTIMP int __cdecl _fseeki64_nolock(FILE *_File,__int64 _Offset,int _Origin);
+        -: 1485:  __MINGW_EXTENSION _CRTIMP __int64 __cdecl _ftelli64_nolock(FILE *_File);
+        -: 1486:  _CRTIMP size_t __cdecl _fwrite_nolock(const void * __restrict__ _DstBuf,size_t _Size,size_t _Count,FILE * __restrict__ _File);
+        -: 1487:  _CRTIMP int __cdecl _ungetc_nolock(int _Ch,FILE *_File);
+        -: 1488:#endif
+        -: 1489:
+        -: 1490:#if !defined(NO_OLDNAMES) || !defined(_POSIX)
+        -: 1491:#define P_tmpdir _P_tmpdir
+        -: 1492:#define SYS_OPEN _SYS_OPEN
+        -: 1493:
+        -: 1494:  char *__cdecl tempnam(const char *_Directory,const char *_FilePrefix) __MINGW_ATTRIB_DEPRECATED_MSVC2005;
+        -: 1495:  int __cdecl fcloseall(void) __MINGW_ATTRIB_DEPRECATED_MSVC2005;
+        -: 1496:  FILE *__cdecl fdopen(int _FileHandle,const char *_Format) __MINGW_ATTRIB_DEPRECATED_MSVC2005;
+        -: 1497:  int __cdecl fgetchar(void) __MINGW_ATTRIB_DEPRECATED_MSVC2005;
+        -: 1498:  int __cdecl fileno(FILE *_File) __MINGW_ATTRIB_DEPRECATED_MSVC2005;
+        -: 1499:  int __cdecl flushall(void) __MINGW_ATTRIB_DEPRECATED_MSVC2005;
+        -: 1500:  int __cdecl fputchar(int _Ch) __MINGW_ATTRIB_DEPRECATED_MSVC2005;
+        -: 1501:  int __cdecl getw(FILE *_File) __MINGW_ATTRIB_DEPRECATED_MSVC2005;
+        -: 1502:  int __cdecl putw(int _Ch,FILE *_File) __MINGW_ATTRIB_DEPRECATED_MSVC2005;
+        -: 1503:  int __cdecl rmtmp(void) __MINGW_ATTRIB_DEPRECATED_MSVC2005;
+        -: 1504:#endif
+        -: 1505:
+        -: 1506:#ifndef __MINGW_MBWC_CONVERT_DEFINED
+        -: 1507:#define __MINGW_MBWC_CONVERT_DEFINED
+        -: 1508:
+        -: 1509:/**
+        -: 1510: * __mingw_str_wide_utf8
+        -: 1511: * Converts a null terminated UCS-2 string to a multibyte (UTF-8) equivalent.
+        -: 1512: * Caller is supposed to free allocated buffer with __mingw_str_free().
+        -: 1513: * @param[in] wptr Pointer to wide string.
+        -: 1514: * @param[out] mbptr Pointer to multibyte string.
+        -: 1515: * @param[out] buflen Optional parameter for length of allocated buffer.
+        -: 1516: * @return Number of characters converted, 0 for failure.
+        -: 1517: *
+        -: 1518: * WideCharToMultiByte - http://msdn.microsoft.com/en-us/library/dd374130(VS.85).aspx
+        -: 1519: */
+        -: 1520:int __cdecl __mingw_str_wide_utf8 (const wchar_t * const wptr, char **mbptr, size_t * buflen);
+        -: 1521:
+        -: 1522:/**
+        -: 1523: * __mingw_str_utf8_wide
+        -: 1524: * Converts a null terminated UTF-8 string to a UCS-2 equivalent.
+        -: 1525: * Caller is supposed to free allocated buffer with __mingw_str_free().
+        -: 1526: * @param[out] mbptr Pointer to multibyte string.
+        -: 1527: * @param[in] wptr Pointer to wide string.
+        -: 1528: * @param[out] buflen Optional parameter for length of allocated buffer.
+        -: 1529: * @return Number of characters converted, 0 for failure.
+        -: 1530: *
+        -: 1531: * MultiByteToWideChar - http://msdn.microsoft.com/en-us/library/dd319072(VS.85).aspx
+        -: 1532: */
+        -: 1533:
+        -: 1534:int __cdecl __mingw_str_utf8_wide (const char *const mbptr, wchar_t ** wptr, size_t * buflen);
+        -: 1535:
+        -: 1536:/**
+        -: 1537: * __mingw_str_free
+        -: 1538: * Frees buffer create by __mingw_str_wide_utf8 and __mingw_str_utf8_wide.
+        -: 1539: * @param[in] ptr memory block to free.
+        -: 1540: *
+        -: 1541: */
+        -: 1542:
+        -: 1543:void __cdecl __mingw_str_free(void *ptr);
+        -: 1544:
+        -: 1545:#endif /* __MINGW_MBWC_CONVERT_DEFINED */
+        -: 1546:
+        -: 1547:#ifdef _CRT_USE_WINAPI_FAMILY_DESKTOP_APP
+        -: 1548:#ifndef _WSPAWN_DEFINED
+        -: 1549:#define _WSPAWN_DEFINED
+        -: 1550:  _CRTIMP intptr_t __cdecl _wspawnl(int _Mode,const wchar_t *_Filename,const wchar_t *_ArgList,...);
+        -: 1551:  _CRTIMP intptr_t __cdecl _wspawnle(int _Mode,const wchar_t *_Filename,const wchar_t *_ArgList,...);
+        -: 1552:  _CRTIMP intptr_t __cdecl _wspawnlp(int _Mode,const wchar_t *_Filename,const wchar_t *_ArgList,...);
+        -: 1553:  _CRTIMP intptr_t __cdecl _wspawnlpe(int _Mode,const wchar_t *_Filename,const wchar_t *_ArgList,...);
+        -: 1554:  _CRTIMP intptr_t __cdecl _wspawnv(int _Mode,const wchar_t *_Filename,const wchar_t *const *_ArgList);
+        -: 1555:  _CRTIMP intptr_t __cdecl _wspawnve(int _Mode,const wchar_t *_Filename,const wchar_t *const *_ArgList,const wchar_t *const *_Env);
+        -: 1556:  _CRTIMP intptr_t __cdecl _wspawnvp(int _Mode,const wchar_t *_Filename,const wchar_t *const *_ArgList);
+        -: 1557:  _CRTIMP intptr_t __cdecl _wspawnvpe(int _Mode,const wchar_t *_Filename,const wchar_t *const *_ArgList,const wchar_t *const *_Env);
+        -: 1558:#endif
+        -: 1559:
+        -: 1560:#ifndef _P_WAIT
+        -: 1561:#define _P_WAIT 0
+        -: 1562:#define _P_NOWAIT 1
+        -: 1563:#define _OLD_P_OVERLAY 2
+        -: 1564:#define _P_NOWAITO 3
+        -: 1565:#define _P_DETACH 4
+        -: 1566:#define _P_OVERLAY 2
+        -: 1567:
+        -: 1568:#define _WAIT_CHILD 0
+        -: 1569:#define _WAIT_GRANDCHILD 1
+        -: 1570:#endif
+        -: 1571:
+        -: 1572:#ifndef _SPAWNV_DEFINED
+        -: 1573:#define _SPAWNV_DEFINED
+        -: 1574:  _CRTIMP intptr_t __cdecl _spawnv(int _Mode,const char *_Filename,const char *const *_ArgList);
+        -: 1575:  _CRTIMP intptr_t __cdecl _spawnve(int _Mode,const char *_Filename,const char *const *_ArgList,const char *const *_Env);
+        -: 1576:  _CRTIMP intptr_t __cdecl _spawnvp(int _Mode,const char *_Filename,const char *const *_ArgList);
+        -: 1577:  _CRTIMP intptr_t __cdecl _spawnvpe(int _Mode,const char *_Filename,const char *const *_ArgList,const char *const *_Env);
+        -: 1578:#endif
+        -: 1579:#endif /* _CRT_USE_WINAPI_FAMILY_DESKTOP_APP */
+        -: 1580:
+        -: 1581:#ifdef __cplusplus
+        -: 1582:}
+        -: 1583:#endif
+        -: 1584:
+        -: 1585:#pragma pack(pop)
+        -: 1586:
+        -: 1587:#include <sec_api/stdio_s.h>
+        -: 1588:
+        -: 1589:#endif

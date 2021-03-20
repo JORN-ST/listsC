@@ -1,0 +1,161 @@
+        -:    0:Source:C:/Users/a-zak/CLionProjects/C11/main.c
+        -:    0:Graph:C:\Users\a-zak\CLionProjects\C11\cmake-build-debug-coverage\CMakeFiles\C11.dir\main.c.gcno
+        -:    0:Data:C:\Users\a-zak\CLionProjects\C11\cmake-build-debug-coverage\CMakeFiles\C11.dir\main.c.gcda
+        -:    0:Runs:1
+        -:    1:#include <stdio.h>
+        -:    2:#include <stdlib.h>
+        -:    3:
+        -:    4:typedef struct node {
+        -:    5:    int val;
+        -:    6:    struct node * next;
+        -:    7:} node_t;
+        -:    8:
+        -:    9:
+        3:   10:void print_list(node_t * head) {
+        3:   11:    node_t * current = head;
+        -:   12:
+        9:   13:    while (current != NULL) {
+        3:   13-block  0
+        9:   13-block  1
+        6:   14:        printf("%d\n", current->val);
+        6:   14-block  0
+        6:   15:        current = current->next;
+        -:   16:    }
+        3:   17:}
+        -:   18:
+        2:   19:void push(node_t * head, int val) {
+        2:   20:    node_t * current = head;
+        3:   21:    while (current->next != NULL) {
+        2:   21-block  0
+        3:   21-block  1
+        1:   22:        current = current->next;
+        1:   22-block  0
+        -:   23:    }
+        -:   24:
+        -:   25:    /* now we can add a new variable */
+        2:   26:    current->next = (node_t *) malloc(sizeof(node_t));
+        2:   27:    current->next->val = val;
+        2:   28:    current->next->next = NULL;
+        2:   29:}
+        -:   30:
+    #####:   31:void pushback(node_t ** head, int val) {
+        -:   32:    node_t * new_node;
+    #####:   33:    new_node = (node_t *) malloc(sizeof(node_t));
+        -:   34:
+    #####:   35:    new_node->val = val;
+    #####:   36:    new_node->next = *head;
+    #####:   37:    *head = new_node;
+    #####:   38:}
+        -:   39:
+        1:   40:int pop(node_t ** head) {
+        1:   41:    int retval = -1;
+        1:   42:    node_t * next_node = NULL;
+        -:   43:
+        1:   44:    if (*head == NULL) {
+        1:   44-block  0
+    #####:   45:        return -1;
+    %%%%%:   45-block  0
+        -:   46:    }
+        -:   47:
+        1:   48:    next_node = (*head)->next;
+        1:   49:    retval = (*head)->val;
+        1:   50:    free(*head);
+        1:   51:    *head = next_node;
+        -:   52:
+        1:   53:    return retval;
+        1:   53-block  0
+        -:   54:}
+        -:   55:
+        1:   56:int remove_last(node_t * head) {
+        1:   57:    int retval = 0;
+        -:   58:    /* if there is only one item in the list, remove it */
+        1:   59:    if (head->next == NULL) {
+        1:   59-block  0
+    #####:   60:        retval = head->val;
+    #####:   61:        free(head);
+    #####:   62:        return retval;
+    %%%%%:   62-block  0
+        -:   63:    }
+        -:   64:
+        -:   65:    /* get to the second to last node in the list */
+        1:   66:    node_t * current = head;
+        2:   67:    while (current->next->next != NULL) {
+        1:   67-block  0
+        2:   67-block  1
+        1:   68:        current = current->next;
+        1:   68-block  0
+        -:   69:    }
+        -:   70:
+        -:   71:    /* now current points to the second to last item of the list, so let's remove current->next */
+        1:   72:    retval = current->next->val;
+        1:   73:    free(current->next);
+        1:   74:    current->next = NULL;
+        1:   75:    return retval;
+        1:   75-block  0
+        -:   76:
+        -:   77:}
+        -:   78:
+    #####:   79:int remove_by_index(node_t ** head, int n) {
+    #####:   80:    int i = 0;
+    #####:   81:    int retval = -1;
+    #####:   82:    node_t * current = *head;
+    #####:   83:    node_t * temp_node = NULL;
+        -:   84:
+    #####:   85:    if (n == 0) {
+    %%%%%:   85-block  0
+    #####:   86:        return pop(head);
+    %%%%%:   86-block  0
+        -:   87:    }
+        -:   88:
+    #####:   89:    for (i = 0; i < n-1; i++) {
+    %%%%%:   89-block  0
+    %%%%%:   89-block  1
+    #####:   90:        if (current->next == NULL) {
+    %%%%%:   90-block  0
+    #####:   91:            return -1;
+    %%%%%:   91-block  0
+        -:   92:        }
+    #####:   93:        current = current->next;
+    %%%%%:   93-block  0
+        -:   94:    }
+        -:   95:
+    #####:   96:    temp_node = current->next;
+    #####:   97:    retval = temp_node->val;
+    #####:   98:    current->next = temp_node->next;
+    #####:   99:    free(temp_node);
+        -:  100:
+    #####:  101:    return retval;
+    %%%%%:  101-block  0
+        -:  102:
+        -:  103:}
+        -:  104:
+        1:  105:int main()
+        -:  106:{
+        1:  107:    node_t * head = NULL;
+        1:  108:    head = (node_t *) malloc(sizeof(node_t));
+        1:  109:    if (head == NULL) {
+        1:  109-block  0
+    #####:  110:        return 1;
+    %%%%%:  110-block  0
+        -:  111:    }
+        -:  112:
+        1:  113:    head->val = 1;
+        1:  114:    head->next = NULL;
+        -:  115:
+        1:  116:    push(head, 2);
+        1:  116-block  0
+        1:  117:    push(head, 3);
+        -:  118:
+        1:  119:    print_list(head);
+        -:  120:
+        1:  121:    remove_last((head));
+        -:  122:
+        1:  123:    print_list(head);
+        -:  124:
+        1:  125:    pop(&head);
+        -:  126:
+        1:  127:    print_list(head);
+        -:  128:
+        -:  129:
+        1:  130:    return 0;
+        -:  131:}
