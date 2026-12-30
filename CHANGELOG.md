@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.1.16] - 2026-12-30
+
+- feat: SIMD arena membership scan with test (#4)
+
 ## [0.1.15] - 2026-12-30
 
 - feat: k-way heap merge with test (#4)

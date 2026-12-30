@@ -395,3 +395,27 @@ bool lists_merge_k(lists_t *dst, lists_t *lists[], size_t k) {
   return true;
 }
 
+
+bool lists_arena_contains(const lists_t *list, int value) {
+  if (!list->arena) return false;
+  for (lists_chunk_t *c = list->arena->chunks; c; c = c->next) {
+    size_t i = 0;
+#ifdef LISTS_HAVE_AVX2
+    __m256i needle = _mm256_set1_epi32(value);
+    for (; i + 8 <= c->used; i += 8) {
+      __m256i vals = _mm256_loadu_si256((const __m256i *)(c->values + i));
+      __m256i eq = _mm256_cmpeq_epi32(vals, needle);
+      unsigned mask = (unsigned)_mm256_movemask_epi8(eq);
+      while (mask) {
+        unsigned bit = (unsigned)__builtin_ctz(mask);
+        if (c->valid[i + bit/4]) return true;
+        mask &= mask - 1;
+      }
+    }
+#endif
+    for (; i < c->used; i++)
+      if (c->valid[i] && c->values[i] == value) return true;
+  }
+  return false;
+}
+

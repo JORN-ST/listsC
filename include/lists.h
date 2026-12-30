@@ -133,6 +133,12 @@ void lists_sort_insertion(lists_t *list);
  *  All lists must share the same allocator. */
 LISTS_NODISCARD bool lists_merge_k(lists_t *dst, lists_t *lists[], size_t k);
 
+
+/** @brief SIMD membership scan over arena values (AVX2 where available,
+ *  scalar fallback). O(n) but vectorised and cache friendly; only valid
+ *  for arena-backed lists. @return false for malloc-backed lists. */
+LISTS_NODISCARD bool lists_arena_contains(const lists_t *list, int value);
+
 #ifdef __cplusplus
 }
 #endif
