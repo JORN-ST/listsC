@@ -83,6 +83,10 @@ LISTS_NODISCARD bool lists_push_back(lists_t *list, int value);
 /** @brief Remove head, store it in *out when out is non-null. O(1). */
 LISTS_NODISCARD bool lists_pop_front(lists_t *list, int *out);
 
+
+/** @brief Remove first node equal to value. O(n). @return true if removed. */
+LISTS_NODISCARD bool lists_remove(lists_t *list, int value);
+
 #ifdef __cplusplus
 }
 #endif

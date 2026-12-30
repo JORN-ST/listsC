@@ -151,3 +151,20 @@ bool lists_pop_front(lists_t *list, int *out) {
   return true;
 }
 
+
+bool lists_remove(lists_t *list, int value) {
+  lists_node_t *prev = LISTS_NULLPTR, *n = list->head;
+  while (n) {
+    LISTS_PREFETCH(n->next);
+    if (n->value == value) {
+      if (prev) prev->next = n->next; else list->head = n->next;
+      if (list->tail == n) list->tail = prev;
+      list->size--;
+      node_free(list, n);
+      return true;
+    }
+    prev = n; n = n->next;
+  }
+  return false;
+}
+
