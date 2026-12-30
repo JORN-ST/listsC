@@ -118,6 +118,11 @@ void lists_sort_merge(lists_t *list);
  *  O(n log n) worst case, O(1) extra memory, stable for ascending runs. */
 void lists_sort_natural(lists_t *list);
 
+
+/** @brief LSD radix sort, base 256, 4 passes over signed ints.
+ *  O(n) time, O(1) extra memory (256 bucket heads/tails), stable. */
+void lists_sort_radix(lists_t *list);
+
 #ifdef __cplusplus
 }
 #endif

@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.1.13] - 2026-12-30
+
+- feat: LSD radix sort base 256 with test (#4)
+
 ## [0.1.12] - 2026-12-30
 
 - feat: natural Timsort-like run sort with test (#4)

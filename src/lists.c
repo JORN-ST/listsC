@@ -308,3 +308,30 @@ void lists_sort_natural(lists_t *list) {
   }
 }
 
+
+void lists_sort_radix(lists_t *list) {
+  if (list->size < 2) return;
+  for (int pass = 0; pass < 4; pass++) {
+    lists_node_t *heads[256] = {0};
+    lists_node_t *tails[256] = {0};
+    lists_node_t *n = list->head;
+    while (n) {
+      lists_node_t *next = n->next;
+      LISTS_PREFETCH(next);
+      uint32_t key = ((uint32_t)n->value) ^ 0x80000000u;
+      unsigned bucket = (key >> (pass * 8)) & 0xFFu;
+      n->next = LISTS_NULLPTR;
+      if (tails[bucket]) tails[bucket]->next = n; else heads[bucket] = n;
+      tails[bucket] = n;
+      n = next;
+    }
+    lists_node_t *head = LISTS_NULLPTR, *tail = LISTS_NULLPTR;
+    for (int i = 0; i < 256; i++) {
+      if (!heads[i]) continue;
+      if (tail) tail->next = heads[i]; else head = heads[i];
+      tail = tails[i];
+    }
+    list->head = head; list->tail = tail;
+  }
+}
+
