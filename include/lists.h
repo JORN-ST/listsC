@@ -71,6 +71,10 @@ LISTS_NODISCARD size_t lists_size(const lists_t *list);
 /** @brief True when empty. O(1). */
 LISTS_NODISCARD bool lists_empty(const lists_t *list);
 
+
+/** @brief Prepend value. O(1). @return false on allocation failure. */
+LISTS_NODISCARD bool lists_push_front(lists_t *list, int value);
+
 #ifdef __cplusplus
 }
 #endif

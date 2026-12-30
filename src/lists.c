@@ -120,3 +120,13 @@ void lists_clear(lists_t *list) {
 size_t lists_size(const lists_t *list) { return list->size; }
 bool lists_empty(const lists_t *list) { return list->size == 0; }
 
+
+bool lists_push_front(lists_t *list, int value) {
+  lists_node_t *n = node_new(list, value);
+  if (!n) return false;
+  n->next = list->head; list->head = n;
+  if (!list->tail) list->tail = n;
+  list->size++;
+  return true;
+}
+
