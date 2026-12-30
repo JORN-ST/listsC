@@ -70,3 +70,113 @@ merge sort by strcmp, linear search scan, full free; results in README.
 
 One thread per physical core: SMT siblings share execution units and
 cache, so oversubscribing them does not help a memory-bound merge.
+
+## SIMD arena scan: CPUID dispatch and assembly kernels
+
+`lists_arena_contains()` scans the arena `values[]` array. At runtime
+`lists_simd_level()` detects SIMD once (cached in a C17 atomic):
+CPUID leaf 1 EDX.26 for SSE2; AVX2 additionally needs OSXSAVE,
+XCR0[2:1] set (OS saves xmm+ymm) and CPUID leaf 7 EBX.5. The optional
+AVX-512 kernel (`LISTS_ENABLE_AVX512_ASM=ON`, off by default) also
+needs leaf 7 EBX.16 (AVX512F) and XCR0 opmask/ZMM bits 5,6,7.
+When SIMD is detected, the hand-written assembly kernel runs instead
+of native C; otherwise the scalar C reference
+(`lists_arena_contains_scalar()`) is used. Assembly is x86-64 only,
+GCC/Clang (including MinGW); MSVC builds use the C path.
+
+Kernels return the index of the first value match; the C caller checks
+the arena `valid[]` bitmap and resumes after a stale slot, so the
+kernel stays a pure value scan with no out-of-bounds reads.
+
+SSE2 kernel core (16 ints/iteration, OR-reduced mask test):
+
+```asm
+	movd	xmm0, edx
+	pshufd	xmm0, xmm0, 0	/* broadcast needle to 4 lanes */
+.Lloop16:
+	prefetchnta [r8 + r9*4 + 512]
+	movdqu	xmm1, [r8 + r9*4]
+	movdqu	xmm2, [r8 + r9*4 + 16]
+	movdqu	xmm3, [r8 + r9*4 + 32]
+	movdqu	xmm4, [r8 + r9*4 + 48]
+	pcmpeqd	xmm1, xmm0
+	pcmpeqd	xmm2, xmm0
+	pcmpeqd	xmm3, xmm0
+	pcmpeqd	xmm4, xmm0
+	por	xmm1, xmm2
+	por	xmm3, xmm4
+	por	xmm1, xmm3
+	pmovmskb eax, xmm1
+	test	eax, eax
+	jnz	.Lhit16		/* scalar rescan of the block */
+	add	r9, 16
+	sub	rcx, 16
+	cmp	rcx, 16
+	jae	.Lloop16
+```
+
+AVX2 kernel core (32 ints/iteration, `vzeroupper` before return):
+
+```asm
+	vmovd	xmm0, edx
+	vpbroadcastd ymm0, xmm0
+.Lavx_loop32:
+	prefetchnta [r8 + r9*4 + 1024]
+	vmovdqu	ymm1, [r8 + r9*4]
+	vmovdqu	ymm2, [r8 + r9*4 + 32]
+	vmovdqu	ymm3, [r8 + r9*4 + 64]
+	vmovdqu	ymm4, [r8 + r9*4 + 96]
+	vpcmpeqd ymm1, ymm1, ymm0
+	vpcmpeqd ymm2, ymm2, ymm0
+	vpcmpeqd ymm3, ymm3, ymm0
+	vpcmpeqd ymm4, ymm4, ymm0
+	vpor	ymm1, ymm1, ymm2
+	vpor	ymm3, ymm3, ymm4
+	vpor	ymm1, ymm1, ymm3
+	vpmovmskb eax, ymm1
+	test	eax, eax
+	jnz	.Lavx_hit32
+	add	r9, 32
+	sub	rcx, 32
+	cmp	rcx, 32
+	jae	.Lavx_loop32
+```
+
+Optional AVX-512 kernel core (64 ints/iteration, mask registers):
+
+```asm
+	vmovd	xmm0, edx
+	vpbroadcastd zmm0, xmm0
+.Lz_loop64:
+	prefetchnta [r8 + r9*4 + 2048]
+	vmovdqu32 zmm1, [r8 + r9*4]
+	vmovdqu32 zmm2, [r8 + r9*4 + 64]
+	vmovdqu32 zmm3, [r8 + r9*4 + 128]
+	vmovdqu32 zmm4, [r8 + r9*4 + 192]
+	vpcmpeqd k1, zmm1, zmm0
+	vpcmpeqd k2, zmm2, zmm0
+	vpcmpeqd k3, zmm3, zmm0
+	vpcmpeqd k4, zmm4, zmm0
+	korw	k1, k1, k2
+	korw	k3, k3, k4
+	korw	k1, k1, k3
+	kmovw	eax, k1
+	test	eax, eax
+	jnz	.Lz_hit64
+```
+
+Benchmark (full scan, absent needle, 1000000 ints, median of 5
+interleaved rounds): scalar C 0.837 ms Linux / 0.899 ms Windows,
+SSE2 asm 0.308 / 0.495 ms, AVX2 asm 0.257 / 0.371 ms. The scan is
+memory bound at 4 MB; wider vectors help but do not scale linearly.
+
+## Head-to-head benchmark methodology
+
+`bench/bench_compare.cpp` compares listsC (merge and radix), GLib
+GSList, utlist and std::list on identical fixed-seed data:
+build_front (allocation included), sort of a list built in input
+order, and traversal sum. 1000000 ints, 5 interleaved rounds with
+rotating order, warmup at 100000, medians via
+`bench/compare_median.py`. Results and conclusions are in README.md:
+radix sort and arena build win, plain merge sort loses to
+GSList/std::list, traversal ties within noise.

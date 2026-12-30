@@ -11,6 +11,8 @@ Current version: 0.3.2 (Testing).
 - [x] CI: GCC/Clang matrix, sanitizers, valgrind, CodeQL, Doxygen,
       benchmark regression, MSBuild on Windows
 - [x] Benchmarks vs utlist, Linux and Windows
+- [x] Head-to-head vs GLib GSList, utlist, std::list (1M, interleaved medians)
+- [x] CPUID SIMD dispatch, SSE2/AVX2 asm arena scan, optional AVX-512
 
 ## Next
 - [ ] Verify ONNX Runtime backend on a machine with the SDK installed

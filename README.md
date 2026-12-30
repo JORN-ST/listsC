@@ -133,6 +133,63 @@ run sort beats plain merge sort. Classic skewed find is ~100x slower
 than learned AI access on a hot-set workload; on uniform access the
 adaptive layer gives no benefit and costs a frequency increment.
 
+## Head-to-head vs GLib GSList, utlist, std::list (0.3.7)
+
+`bench_compare` (C++17): same fixed-seed data, 1000000 ints, median of
+5 interleaved rounds with rotating variant order, warmup at 100000.
+Build: `-DLISTS_BUILD_BENCH=ON` (GLib comparison auto-detected via
+pkg-config, `LISTS_BENCH_GLIB=OFF` disables it). Aggregate with
+`python3 bench/compare_median.py results.csv`. Milliseconds, median.
+
+Linux (WSL2, i7-8565U, GCC 15.2, `-O3 -march=native`):
+
+| Variant | build_front | sort | traverse |
+|---|---|---|---|
+| listsC radix | 21.4 | **291.1** | **106.4** |
+| listsC merge | **17.0** | 760.4 | 113.1 |
+| GLib GSList | 23.9 | 377.2 | 108.9 |
+| utlist | 19.0 | 659.1 | 114.3 |
+| std::list | 23.2 | 350.7 | 113.6 |
+
+Windows (native, i7-8565U, GCC MinGW 15.2, `-O3 -march=native`):
+
+| Variant | build_front | sort | traverse |
+|---|---|---|---|
+| listsC radix | 25.3 | **286.2** | 112.5 |
+| listsC merge | **22.5** | 801.2 | 110.1 |
+| GLib GSList | 66.9 | 450.3 | **103.0** |
+| utlist | 49.1 | 706.4 | 116.2 |
+| std::list | 60.3 | 418.6 | 115.3 |
+
+Conclusions, honestly: radix sort is the fastest sort here (~1.2x
+std::list, ~1.3x GSList, ~2.3x utlist); arena build_front beats the
+malloc-per-node libraries, clearly on Windows. Plain listsC merge sort
+is the slowest sort measured - GSList/std::list merge sorts are better
+tuned; use radix or the adaptive selector for large random data.
+Traversal is a tie within noise (~103-116 ms): pointer chasing over
+1000000 scattered nodes is latency bound for every library.
+
+### SSE2 / AVX2 assembly arena scan vs C
+
+Hand-written x86-64 assembly (`src/arena_scan_sse2.S`, Intel syntax,
+System V and Windows x64 ABIs), dispatched at runtime by CPUID
+(SSE2; AVX2 needs OSXSAVE + XCR0 ymm state + leaf 7 EBX.5). When SIMD
+is detected the assembly kernel runs instead of native C. Options:
+`LISTS_ENABLE_SSE2_ASM=ON` (default, GCC/Clang x86-64; MSVC falls back
+to C), `LISTS_ENABLE_AVX512_ASM=OFF` (optional AVX-512 kernel, off by
+default). Full scan, absent needle, 1000000 ints, median ms:
+
+| Kernel | Linux | Windows |
+|---|---|---|
+| scalar C | 0.837 | 0.899 |
+| SSE2 asm (16/iter) | 0.308 | 0.495 |
+| AVX2 asm (32/iter) | **0.257** | **0.371** |
+| dispatch (arena) | 0.297 | 0.329 |
+
+SSE2 asm is ~2.7x (Linux) / ~1.8x (Windows) the scalar C reference,
+AVX2 asm ~3.3x / ~2.4x; the scan is memory bound at this size.
+Assembly fragments and dispatch details: docs/ALGORITHMS.md.
+
 ## Documentation
 
 - [docs/ALGORITHMS.md](docs/ALGORITHMS.md) - algorithm notes

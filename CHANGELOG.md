@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.3.7] - 2026-12-30
+
+- docs: head-to-head results vs GLib GSList/utlist/std::list, SSE2/AVX2 asm fragments and dispatch in ALGORITHMS.md, Doxygen updated
+
 ## [0.3.6] - 2026-12-30
 
 - fix: Windows x64 ABI register order in SSE2/AVX2/AVX-512 asm kernels
