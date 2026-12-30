@@ -1,6 +1,6 @@
 # Roadmap
 
-Current version: 0.2.15 (Testing).
+Current version: 0.2.16 (Testing).
 
 ## Done
 - [x] Arena allocator, cache-friendly nodes, SIMD arena scan
@@ -10,7 +10,7 @@ Current version: 0.2.15 (Testing).
 - [x] C17 baseline, optional C23, MSVC build, CLion project
 - [x] CI: GCC/Clang matrix, sanitizers, valgrind, CodeQL, Doxygen,
       benchmark regression, MSBuild on Windows
-- [x] Benchmarks vs utlist, Linux and Windows, OpenCL negative result
+- [x] Benchmarks vs utlist, Linux and Windows
 
 ## Next
 - [ ] Verify ONNX Runtime backend on a machine with the SDK installed

@@ -4,12 +4,12 @@
 ![MSBuild](https://github.com/JORN-ST/listsC/actions/workflows/msbuild.yml/badge.svg)
 ![CodeQL](https://github.com/JORN-ST/listsC/actions/workflows/codeql.yml/badge.svg)
 ![C17](https://img.shields.io/badge/C-17%20baseline%20%2F%2023%20optional-blue)
-![Version](https://img.shields.io/badge/version-0.2.15-green)
+![Version](https://img.shields.io/badge/version-0.2.16-green)
 
 A fast singly linked list library in C: arena allocation, cache-friendly
 32-byte nodes, prefetching traversal, SIMD arena scan, advanced algorithms
 and an adaptive ("AI") layer. Static and shared libraries via CMake.
-Version 0.2.15 (Testing, below 1.0.0).
+Version 0.2.16 (Testing, below 1.0.0).
 
 ## Features
 
@@ -132,14 +132,6 @@ malloc push and `utlist_prepend`. For nearly sorted data the natural
 run sort beats plain merge sort. Classic skewed find is ~100x slower
 than learned AI access on a hot-set workload; on uniform access the
 adaptive layer gives no benefit and costs a frequency increment.
-
-### OpenCL GPU search (small buffers, integrated GPU)
-
-262144 ints (1 MiB), Intel UHD Graphics 620, median of 5:
-CPU scan 0.021 ms, OpenCL kernel only 0.161 ms,
-transfer+kernel about 10 ms. GPU search is not worthwhile at this size:
-transfer and launch overhead dominate by two orders of magnitude.
-`bench/opencl_search.c` reproduces the measurement.
 
 ## Documentation
 

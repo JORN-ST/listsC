@@ -1,6 +1,6 @@
 # Algorithms
 
-Version 0.2.15. All algorithms are tested per-algorithm in `tests/`
+Version 0.2.16. All algorithms are tested per-algorithm in `tests/`
 (19 CTest tests) and benchmarked in `bench/bench_lists.c` against
 utlist (vendored `bench/utlist.h`, BSD licence in the file).
 
@@ -52,12 +52,6 @@ is compile-guarded and was not verified on a machine with ONNX Runtime
 installed. LibTorch was not integrated: it is a C++ API and would break
 the pure C17/C23 + MSVC story; ONNX Runtime covers the same use case
 through a C API.
-
-## OpenCL
-`bench/opencl_search.c` measures parallel search on an integrated GPU
-with small buffers. Result: transfer and launch overhead dominate;
-GPU search loses to a CPU SIMD scan by orders of magnitude at 1 MiB.
-Kept as an honest negative result.
 
 ## Benchmark methodology
 Deterministic LCG data, correctness verified after every sort,

@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.16] - 2026-12-30
+
+- remove: OpenCL GPU search benchmark and its documentation sections
+
 ## [0.2.15] - 2026-12-30
 
 - docs: refresh benchmark tables, native Windows GCC, C17 baseline (#4)
