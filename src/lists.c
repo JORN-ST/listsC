@@ -1,0 +1,122 @@
+#include "lists.h"
+#include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
+#if defined(__AVX2__) && (defined(__GNUC__) || defined(__clang__))
+#include <immintrin.h>
+#define LISTS_HAVE_AVX2 1
+#endif
+#if defined(__GNUC__) || defined(__clang__)
+#define LISTS_PREFETCH(p) __builtin_prefetch((p), 0, 1)
+#else
+#define LISTS_PREFETCH(p) ((void)0)
+#endif
+/* Arena: nodes, a parallel int values[] array (SIMD-scannable) and a
+ * valid[] bitmap live in one chunk allocation, so sequential allocation
+ * is cache friendly and bulk free is O(chunks). */
+struct lists_arena {
+  size_t chunk_nodes;
+  struct lists_chunk *chunks;
+  lists_node_t *free_list;
+};
+typedef struct lists_chunk {
+  struct lists_chunk *next;
+  size_t used;
+  size_t capacity;
+  lists_node_t *nodes;
+  int *values;
+  unsigned char *valid;
+} lists_chunk_t;
+LISTS_MAYBE_UNUSED static lists_chunk_t *arena_new_chunk(lists_arena_t *a) {
+  size_t n = a->chunk_nodes;
+  size_t bytes = sizeof(lists_chunk_t) + n * sizeof(lists_node_t) +
+                 n * sizeof(int) + n;
+  lists_chunk_t *c = (lists_chunk_t *)malloc(bytes);
+  if (!c) return LISTS_NULLPTR;
+  c->next = a->chunks; c->used = 0; c->capacity = n;
+  c->nodes = (lists_node_t *)(c + 1);
+  c->values = (int *)(c->nodes + n);
+  c->valid = (unsigned char *)(c->values + n);
+  memset(c->valid, 0, n);
+  a->chunks = c;
+  return c;
+}
+LISTS_MAYBE_UNUSED static lists_node_t *node_new(lists_t *list, int value) {
+  lists_node_t *node;
+  if (list->arena) {
+    lists_arena_t *a = list->arena;
+    if (a->free_list) {
+      node = a->free_list; a->free_list = node->next;
+      /* recover chunk values slot through arena_index is not enough to
+       * find the chunk; store values pointer recovery via search is
+       * avoided by keeping slot valid flag update in node_free path. */
+    } else {
+      lists_chunk_t *c = a->chunks;
+      if (!c || c->used == c->capacity) c = arena_new_chunk(a);
+      if (!c) return LISTS_NULLPTR;
+      node = &c->nodes[c->used];
+      node->arena_index = (int)c->used;
+      c->values[c->used] = value;
+      c->valid[c->used] = 1;
+      c->used++;
+      node->value = value; node->freq = 0; node->reserved = 0;
+      node->next = LISTS_NULLPTR;
+      return node;
+    }
+    for (lists_chunk_t *c = a->chunks; c; c = c->next) {
+      if (node >= c->nodes && node < c->nodes + c->capacity) {
+        c->values[node->arena_index] = value;
+        c->valid[node->arena_index] = 1;
+        break;
+      }
+    }
+    node->value = value; node->freq = 0; node->next = LISTS_NULLPTR;
+    return node;
+  }
+  node = (lists_node_t *)malloc(sizeof(*node));
+  if (!node) return LISTS_NULLPTR;
+  node->value = value; node->freq = 0; node->arena_index = -1;
+  node->reserved = 0; node->next = LISTS_NULLPTR;
+  return node;
+}
+LISTS_MAYBE_UNUSED static void node_free(lists_t *list, lists_node_t *node) {
+  if (list->arena) {
+    /* mark slot invalid so SIMD arena scan stays correct */
+    for (lists_chunk_t *c = list->arena->chunks; c; c = c->next) {
+      if (node >= c->nodes && node < c->nodes + c->capacity) {
+        c->valid[node->arena_index] = 0;
+        break;
+      }
+    }
+    node->next = list->arena->free_list;
+    list->arena->free_list = node;
+  } else {
+    free(node);
+  }
+}
+
+void lists_init(lists_t *list) {
+  list->head = list->tail = LISTS_NULLPTR; list->size = 0;
+  list->arena = LISTS_NULLPTR;
+}
+bool lists_init_arena(lists_t *list, size_t chunk_nodes) {
+  lists_init(list);
+  list->arena = (lists_arena_t *)calloc(1, sizeof(lists_arena_t));
+  if (!list->arena) return false;
+  list->arena->chunk_nodes = chunk_nodes ? chunk_nodes : 1024;
+  return true;
+}
+void lists_clear(lists_t *list) {
+  if (list->arena) {
+    lists_chunk_t *c = list->arena->chunks;
+    while (c) { lists_chunk_t *next = c->next; free(c); c = next; }
+    free(list->arena);
+  } else {
+    lists_node_t *n = list->head;
+    while (n) { lists_node_t *next = n->next; free(n); n = next; }
+  }
+  lists_init(list);
+}
+size_t lists_size(const lists_t *list) { return list->size; }
+bool lists_empty(const lists_t *list) { return list->size == 0; }
+
