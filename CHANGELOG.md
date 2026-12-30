@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.3.2] - 2026-12-30
+
+- docs: Windows benchmark disturbance note, Doxygen updated
+
 ## [0.3.1] - 2026-12-30
 
 - bench: physical vs logical threads, AI on/off size, Windows three compilers million strings

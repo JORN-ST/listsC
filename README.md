@@ -4,12 +4,12 @@
 ![MSBuild](https://github.com/JORN-ST/listsC/actions/workflows/msbuild.yml/badge.svg)
 ![CodeQL](https://github.com/JORN-ST/listsC/actions/workflows/codeql.yml/badge.svg)
 ![C17](https://img.shields.io/badge/C-17%20baseline%20%2F%2023%20optional-blue)
-![Version](https://img.shields.io/badge/version-0.3.1-green)
+![Version](https://img.shields.io/badge/version-0.3.2-green)
 
 A fast singly linked list library in C: arena allocation, cache-friendly
 32-byte nodes, prefetching traversal, SIMD arena scan, advanced algorithms
 and an adaptive ("AI") layer. Static and shared libraries via CMake.
-Version 0.3.1 (Testing, below 1.0.0).
+Version 0.3.2 (Testing, below 1.0.0).
 
 ## Features
 
@@ -141,7 +141,7 @@ adaptive layer gives no benefit and costs a frequency increment.
 - Doxygen: `doxygen Doxyfile`, HTML in `docs/doxygen/html`
 
 
-## Million strings, threads, build options (0.3.1)
+## Million strings, threads, build options (0.3.2)
 
 `bench_strings` builds a list of 1000000 strings of random size
 (4-64 chars), merge-sorts it, scans/searches it and frees everything
@@ -172,8 +172,10 @@ lists_sort_merge_parallel(list, 0) uses exactly that many threads and
 explicit counts are capped at the physical core count.
 LISTS_ONE_THREAD_PER_CORE=OFF means all logical (SMT) threads are used.
 
-Benchmarks 0.3.1: physical cores (cap 3) vs logical threads (cap 4),
+Benchmarks 0.3.2: physical cores (cap 3) vs logical threads (cap 4),
 1000000 ints parallel sort: 423 ms vs 427 ms, tie. AI on/off library
 size: 23574 B vs 20078 B static archive. Million random-size strings
 on Windows, sort: GCC MinGW 813 ms, MSVC 844 ms, Clang MinGW 1800 ms;
 build 154/168/210 ms, search scan 142/132/194 ms, free 368/327/548 ms.
+Note: Windows benchmark ran while 5 threads were busy with another
+task, timings may be disturbed; treat as indicative, not final.
