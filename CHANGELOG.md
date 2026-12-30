@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.1.17] - 2026-12-30
+
+- feat: skip list O(log n) search with test (#4)
+
 ## [0.1.16] - 2026-12-30
 
 - feat: SIMD arena membership scan with test (#4)
