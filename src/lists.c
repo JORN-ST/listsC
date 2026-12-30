@@ -354,3 +354,44 @@ void lists_sort_insertion(lists_t *list) {
   while (list->tail && list->tail->next) list->tail = list->tail->next;
 }
 
+
+typedef struct { lists_node_t *node; } heap_entry_t;
+LISTS_MAYBE_UNUSED static void heap_sift_down(heap_entry_t *h, size_t n, size_t i) {
+  for (;;) {
+    size_t l = 2*i+1, r = 2*i+2, smallest = i;
+    if (l < n && h[l].node->value < h[smallest].node->value) smallest = l;
+    if (r < n && h[r].node->value < h[smallest].node->value) smallest = r;
+    if (smallest == i) break;
+    heap_entry_t tmp = h[i]; h[i] = h[smallest]; h[smallest] = tmp;
+    i = smallest;
+  }
+}
+bool lists_merge_k(lists_t *dst, lists_t *lists[], size_t k) {
+  if (!dst || dst->head || k == 0) return false;
+  for (size_t i = 0; i < k; i++)
+    if (lists[i]->arena != dst->arena) return false;
+  heap_entry_t *heap = (heap_entry_t *)malloc(k * sizeof(*heap));
+  if (!heap) return false;
+  size_t hn = 0;
+  for (size_t i = 0; i < k; i++) {
+    if (lists[i]->head) heap[hn++].node = lists[i]->head;
+    dst->size += lists[i]->size;
+    lists[i]->head = lists[i]->tail = LISTS_NULLPTR; lists[i]->size = 0;
+  }
+  for (size_t i = hn/2; i-- > 0;) heap_sift_down(heap, hn, i);
+  lists_node_t dummy; dummy.next = LISTS_NULLPTR;
+  lists_node_t *tail = &dummy;
+  while (hn) {
+    lists_node_t *pick = heap[0].node;
+    LISTS_PREFETCH(pick->next);
+    if (pick->next) { heap[0].node = pick->next; }
+    else { heap[0] = heap[--hn]; }
+    if (hn) heap_sift_down(heap, hn, 0);
+    tail->next = pick; tail = pick;
+  }
+  tail->next = LISTS_NULLPTR;
+  dst->head = dummy.next; dst->tail = dst->head ? tail : LISTS_NULLPTR;
+  free(heap);
+  return true;
+}
+

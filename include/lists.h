@@ -127,6 +127,12 @@ void lists_sort_radix(lists_t *list);
 /** @brief Insertion sort for tiny lists. O(n^2), O(1) memory, stable. */
 void lists_sort_insertion(lists_t *list);
 
+
+/** @brief Merge k sorted lists into dst (must be empty) with a binary
+ *  min-heap: O(N log k) time, O(k) memory. Sources become empty.
+ *  All lists must share the same allocator. */
+LISTS_NODISCARD bool lists_merge_k(lists_t *dst, lists_t *lists[], size_t k);
+
 #ifdef __cplusplus
 }
 #endif
