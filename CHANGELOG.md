@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.5] - 2026-12-30
+
+- chore: CLion project, CMakePresets and run configurations (#4)
+
 ## [0.2.4] - 2026-12-30
 
 - ci: fix MSBuild workflow via CMake Visual Studio generator, MSVC C17 (#4)

@@ -1,0 +1,7 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Example" type="CMakeRunConfiguration" factoryName="Application">
+    <target name="lists_example" />
+    <configurationName>Release</configurationName>
+    <method v="2" />
+  </configuration>
+</component>

@@ -1,0 +1,7 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Tests" type="CMakeRunConfiguration" factoryName="Application">
+    <target name="test_sort_merge" />
+    <configurationName>Release</configurationName>
+    <method v="2" />
+  </configuration>
+</component>
