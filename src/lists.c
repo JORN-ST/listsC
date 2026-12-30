@@ -199,3 +199,14 @@ void lists_reverse(lists_t *list) {
   list->head = prev;
 }
 
+
+bool lists_has_cycle(const lists_t *list) {
+  lists_node_t *slow = list->head, *fast = list->head;
+  while (fast && fast->next) {
+    slow = slow->next;
+    fast = fast->next->next;
+    if (slow == fast) return true;
+  }
+  return false;
+}
+

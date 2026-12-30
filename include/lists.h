@@ -99,6 +99,10 @@ void lists_print(const lists_t *list, FILE *stream);
 /** @brief Reverse in place. O(n) time, O(1) memory. */
 void lists_reverse(lists_t *list);
 
+
+/** @brief Floyd tortoise-and-hare cycle detection. O(n) time, O(1) memory. */
+LISTS_NODISCARD bool lists_has_cycle(const lists_t *list);
+
 #ifdef __cplusplus
 }
 #endif

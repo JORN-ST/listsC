@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.1.9] - 2026-12-30
+
+- feat: Floyd cycle detection with test (#4)
+
 ## [0.1.8] - 2026-12-30
 
 - feat: in-place reverse with test (#4)
