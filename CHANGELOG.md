@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.7] - 2026-12-30
+
+- fix: benchmark utlist setup O(n) prepend+reverse, direct free (#4)
+
 ## [0.2.6] - 2026-12-30
 
 - feat: LISTS_NO_PREFETCH switch for prefetch on/off benchmark (#4)

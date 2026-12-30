@@ -72,7 +72,7 @@ int main(int argc, char **argv) {
     }
     printf("utlist_prepend,%zu,%.3f\n", n, now_ms() - t0);
     unode_t *u, *tmp;
-    LL_FOREACH_SAFE(head, u, tmp) { LL_DELETE(head, u); free(u); }
+    LL_FOREACH_SAFE(head, u, tmp) { free(u); }
   }
   bench_sort("sort_merge", data, n, 0);
   bench_sort("sort_natural", data, n, 1);
@@ -82,13 +82,14 @@ int main(int argc, char **argv) {
     unode_t *head = NULL;
     for (size_t i = 0; i < n; i++) {
       unode_t *u = (unode_t *)malloc(sizeof(unode_t));
-      u->value = data[i]; LL_APPEND(head, u);
+      u->value = data[i]; LL_PREPEND(head, u);
     }
+    LL_REVERSE(head);
     double t0 = now_ms();
     LL_SORT(head, ucmp);
     printf("utlist_sort,%zu,%.3f\n", n, now_ms() - t0);
     unode_t *u, *tmp;
-    LL_FOREACH_SAFE(head, u, tmp) { LL_DELETE(head, u); free(u); }
+    LL_FOREACH_SAFE(head, u, tmp) { free(u); }
   }
   /* nearly sorted: natural / AI vs merge */
   for (size_t i = 0; i < n; i++) data[i] = (int)i;
