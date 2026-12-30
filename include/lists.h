@@ -123,6 +123,10 @@ void lists_sort_natural(lists_t *list);
  *  O(n) time, O(1) extra memory (256 bucket heads/tails), stable. */
 void lists_sort_radix(lists_t *list);
 
+
+/** @brief Insertion sort for tiny lists. O(n^2), O(1) memory, stable. */
+void lists_sort_insertion(lists_t *list);
+
 #ifdef __cplusplus
 }
 #endif

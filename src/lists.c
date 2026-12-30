@@ -335,3 +335,22 @@ void lists_sort_radix(lists_t *list) {
   }
 }
 
+
+void lists_sort_insertion(lists_t *list) {
+  lists_node_t *sorted = LISTS_NULLPTR, *n = list->head;
+  while (n) {
+    lists_node_t *next = n->next;
+    if (!sorted || n->value < sorted->value) {
+      n->next = sorted; sorted = n;
+    } else {
+      lists_node_t *s = sorted;
+      while (s->next && s->next->value <= n->value) s = s->next;
+      n->next = s->next; s->next = n;
+    }
+    n = next;
+  }
+  list->head = sorted;
+  list->tail = sorted;
+  while (list->tail && list->tail->next) list->tail = list->tail->next;
+}
+

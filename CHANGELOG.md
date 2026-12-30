@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.1.14] - 2026-12-30
+
+- feat: insertion sort for tiny lists with test (#4)
+
 ## [0.1.13] - 2026-12-30
 
 - feat: LSD radix sort base 256 with test (#4)
