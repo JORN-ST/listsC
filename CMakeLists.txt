@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(lists VERSION 0.2.0 LANGUAGES C)
+project(lists VERSION 0.2.1 LANGUAGES C)
 # C23 where the compiler allows it, C17 fallback (MSVC) via -DLISTS_C_STANDARD=17
 set(LISTS_C_STANDARD 23 CACHE STRING "C standard: 23 or 17")
 if(MSVC AND LISTS_C_STANDARD GREATER 17)

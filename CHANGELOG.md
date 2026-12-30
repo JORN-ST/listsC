@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.1] - 2026-12-30
+
+- feat: benchmark vs utlist with correctness checks (#4)
+
 ## [0.2.0] - 2026-12-30
 
 - feat: example program, remove old main.c (#4)
