@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(lists VERSION 0.3.7 LANGUAGES C CXX)
+project(lists VERSION 0.3.8 LANGUAGES C CXX)
 # C17 is the baseline; C23 is optional where the compiler allows it:
 #   cmake -DLISTS_C_STANDARD=23
 set(LISTS_C_STANDARD 17 CACHE STRING "C standard: 17 (baseline) or 23 (optional)")
@@ -18,6 +18,10 @@ option(LISTS_ONE_THREAD_PER_CORE "Cap threads at physical cores (not SMT)" ON)
 option(LISTS_ENABLE_SSE2_ASM "Hand-written SSE2 x86-64 arena scan assembly" ON)
 option(LISTS_ENABLE_AVX512_ASM "Optional AVX-512 assembly arena scan (off by default)" OFF)
 option(LISTS_BENCH_GLIB "Compare against GLib GSList in bench_compare" ON)
+option(LISTS_BENCH_BOOST "Compare against Boost.Intrusive in bench_compare" ON)
+set(LISTS_BENCH_FOLLY_DIR "" CACHE PATH "folly source tree for bench_compare (optional)")
+set(LISTS_BENCH_EASTL_DIR "" CACHE PATH "EASTL source tree for bench_compare (optional)")
+set(LISTS_BENCH_EABASE_DIR "" CACHE PATH "EABase source tree for bench_compare (optional)")
 set(LISTS_SOURCES src/lists.c src/skip.c)
 set(LISTS_HAVE_SSE2_ASM OFF)
 if(LISTS_ENABLE_SSE2_ASM AND CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64"
@@ -135,7 +139,7 @@ if(LISTS_BUILD_BENCH)
   add_executable(bench_compare bench/bench_compare.cpp)
   target_link_libraries(bench_compare PRIVATE lists_static)
   target_include_directories(bench_compare PRIVATE bench)
-  set_target_properties(bench_compare PROPERTIES CXX_STANDARD 17
+  set_target_properties(bench_compare PROPERTIES CXX_STANDARD 20
                         CXX_STANDARD_REQUIRED ON)
   if(LISTS_BENCH_GLIB)
     find_package(PkgConfig QUIET)
@@ -151,6 +155,36 @@ if(LISTS_BUILD_BENCH)
     else()
       message(STATUS "bench_compare: GLib not found, GSList comparison OFF")
     endif()
+  endif()
+  if(LISTS_BENCH_BOOST)
+    find_path(BOOST_INTRUSIVE_INCLUDE boost/intrusive/list.hpp)
+    if(BOOST_INTRUSIVE_INCLUDE)
+      target_include_directories(bench_compare PRIVATE ${BOOST_INTRUSIVE_INCLUDE})
+      target_compile_definitions(bench_compare PRIVATE LISTS_HAVE_BOOST=1)
+      message(STATUS "bench_compare: Boost.Intrusive comparison ON")
+    else()
+      message(STATUS "bench_compare: Boost not found, Intrusive comparison OFF")
+    endif()
+  endif()
+  if(LISTS_BENCH_FOLLY_DIR AND EXISTS ${LISTS_BENCH_FOLLY_DIR}/folly/container/IntrusiveList.h)
+    # folly headers need a generated folly-config.h; an empty one is enough
+    # for the header-only IntrusiveList used here.
+    file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/follycfg/folly)
+    file(TOUCH ${CMAKE_BINARY_DIR}/follycfg/folly/folly-config.h)
+    target_include_directories(bench_compare PRIVATE
+      ${CMAKE_BINARY_DIR}/follycfg ${LISTS_BENCH_FOLLY_DIR})
+    target_compile_definitions(bench_compare PRIVATE LISTS_HAVE_FOLLY=1)
+    message(STATUS "bench_compare: folly IntrusiveList comparison ON")
+  endif()
+  if(LISTS_BENCH_EASTL_DIR AND LISTS_BENCH_EABASE_DIR
+     AND EXISTS ${LISTS_BENCH_EASTL_DIR}/include/EASTL/list.h)
+    target_include_directories(bench_compare PRIVATE
+      ${LISTS_BENCH_EASTL_DIR}/include ${LISTS_BENCH_EABASE_DIR}/include/Common)
+    target_sources(bench_compare PRIVATE
+      ${LISTS_BENCH_EASTL_DIR}/source/allocator_eastl.cpp
+      ${LISTS_BENCH_EASTL_DIR}/source/assert.cpp)
+    target_compile_definitions(bench_compare PRIVATE LISTS_HAVE_EASTL=1)
+    message(STATUS "bench_compare: EASTL list comparison ON")
   endif()
 endif()
 install(TARGETS lists_static lists_shared ARCHIVE DESTINATION lib LIBRARY DESTINATION lib)

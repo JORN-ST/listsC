@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.3.8] - 2026-12-30
+
+- bench: head-to-head vs Linux kernel list (userspace port), Boost.Intrusive, folly IntrusiveList, EASTL list in bench_compare (auto-detected, optional)
+
 ## [0.3.7] - 2026-12-30
 
 - docs: head-to-head results vs GLib GSList/utlist/std::list, SSE2/AVX2 asm fragments and dispatch in ALGORITHMS.md, Doxygen updated

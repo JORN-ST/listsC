@@ -1,4 +1,6 @@
-/* Head-to-head benchmark: listsC vs GLib GSList vs utlist vs std::list.
+/* Head-to-head benchmark: listsC vs GLib GSList vs utlist vs std::list vs
+ * Linux kernel list (userspace port) vs Boost.Intrusive vs folly
+ * IntrusiveList vs EASTL list (the last three when found at configure).
  *
  * Same input data (fixed seed), same operations, 5 interleaved rounds with
  * rotating variant order, one warmup pass at 1/10 size. Output CSV:
@@ -13,6 +15,23 @@
  */
 #include "lists.h"
 #include "utlist.h"
+#include "kernel_list.h"
+#ifdef LISTS_HAVE_BOOST
+#include <boost/intrusive/list.hpp>
+#endif
+#ifdef LISTS_HAVE_FOLLY
+#include <folly/container/IntrusiveList.h>
+#endif
+#ifdef LISTS_HAVE_EASTL
+#include <EASTL/list.h>
+/* EASTL requires user-provided array new/delete overloads. */
+void *operator new[](size_t size, const char *, int, unsigned int,
+                     const char *, int) { return std::malloc(size); }
+void *operator new[](size_t size, size_t, size_t, const char *, int,
+                     unsigned int, const char *, int) {
+  return std::malloc(size);
+}
+#endif
 #ifdef LISTS_HAVE_GLIB
 #include <glib.h>
 #endif
@@ -144,6 +163,126 @@ static void run_stdlist(const std::vector<int> &data, int round) {
   emit("std_list", "traverse", n, round, now_ms() - t0);
   sink = sum;
 }
+
+struct KNode { int value; struct list_head node; };
+static int kcmp(const struct list_head *a, const struct list_head *b) {
+  int x = list_entry(a, KNode, node)->value;
+  int y = list_entry(b, KNode, node)->value;
+  return (x > y) - (x < y);
+}
+static void run_kernel(const std::vector<int> &data, int round) {
+  size_t n = data.size();
+  LIST_HEAD(head);
+  double t0 = now_ms();
+  for (int v : data) {
+    KNode *k = (KNode *)std::malloc(sizeof(KNode));
+    k->value = v;
+    list_add(&k->node, &head);
+  }
+  emit("kernel_list", "build_front", n, round, now_ms() - t0);
+  struct list_head *pos, *tmp;
+  list_for_each_safe(pos, tmp, &head) std::free(list_entry(pos, KNode, node));
+  INIT_LIST_HEAD(&head);
+  for (auto it = data.rbegin(); it != data.rend(); ++it) {
+    KNode *k = (KNode *)std::malloc(sizeof(KNode));
+    k->value = *it;
+    list_add(&k->node, &head);
+  }
+  t0 = now_ms();
+  list_sort_userspace(&head, kcmp);
+  emit("kernel_list", "sort", n, round, now_ms() - t0);
+  t0 = now_ms();
+  long long sum = 0;
+  list_for_each(pos, &head) sum += list_entry(pos, KNode, node)->value;
+  emit("kernel_list", "traverse", n, round, now_ms() - t0);
+  sink = sum;
+  list_for_each_safe(pos, tmp, &head) std::free(list_entry(pos, KNode, node));
+}
+#ifdef LISTS_HAVE_BOOST
+struct BNode : boost::intrusive::list_base_hook<> { int value; };
+static void run_boost(const std::vector<int> &data, int round) {
+  size_t n = data.size();
+  boost::intrusive::list<BNode> l;
+  double t0 = now_ms();
+  for (int v : data) {
+    BNode *b = new BNode;
+    b->value = v;
+    l.push_front(*b);
+  }
+  emit("boost_intrusive", "build_front", n, round, now_ms() - t0);
+  l.clear_and_dispose([](BNode *b) { delete b; });
+  for (auto it = data.rbegin(); it != data.rend(); ++it) {
+    BNode *b = new BNode;
+    b->value = *it;
+    l.push_front(*b);
+  }
+  t0 = now_ms();
+  l.sort([](const BNode &a, const BNode &b) { return a.value < b.value; });
+  emit("boost_intrusive", "sort", n, round, now_ms() - t0);
+  t0 = now_ms();
+  long long sum = 0;
+  for (const BNode &b : l) sum += b.value;
+  emit("boost_intrusive", "traverse", n, round, now_ms() - t0);
+  sink = sum;
+  l.clear_and_dispose([](BNode *b) { delete b; });
+}
+#endif
+#ifdef LISTS_HAVE_FOLLY
+struct FNode { int value; folly::IntrusiveListHook hook; };
+static void run_folly(const std::vector<int> &data, int round) {
+  size_t n = data.size();
+  folly::IntrusiveList<FNode, &FNode::hook> l;
+  double t0 = now_ms();
+  for (int v : data) {
+    FNode *f = new FNode;
+    f->value = v;
+    l.push_front(*f);
+  }
+  emit("folly_intrusive", "build_front", n, round, now_ms() - t0);
+  l.clear_and_dispose([](FNode *f) { delete f; });
+  for (auto it = data.rbegin(); it != data.rend(); ++it) {
+    FNode *f = new FNode;
+    f->value = *it;
+    l.push_front(*f);
+  }
+  /* folly::IntrusiveList has no sort() API. Workaround measured separately:
+   * pointer array + std::sort + relink (allocation of the array included). */
+  t0 = now_ms();
+  std::vector<FNode *> ptrs;
+  ptrs.reserve(n);
+  for (FNode &f : l) ptrs.push_back(&f);
+  std::sort(ptrs.begin(), ptrs.end(),
+            [](const FNode *a, const FNode *b) { return a->value < b->value; });
+  l.clear();
+  for (auto it = ptrs.rbegin(); it != ptrs.rend(); ++it) l.push_front(**it);
+  emit("folly_intrusive", "sort_relink", n, round, now_ms() - t0);
+  t0 = now_ms();
+  long long sum = 0;
+  for (const FNode &f : l) sum += f.value;
+  emit("folly_intrusive", "traverse", n, round, now_ms() - t0);
+  sink = sum;
+  l.clear_and_dispose([](FNode *f) { delete f; });
+}
+#endif
+#ifdef LISTS_HAVE_EASTL
+static void run_eastl(const std::vector<int> &data, int round) {
+  size_t n = data.size();
+  eastl::list<int> l;
+  double t0 = now_ms();
+  for (int v : data) l.push_front(v);
+  emit("eastl_list", "build_front", n, round, now_ms() - t0);
+  l.clear();
+  for (int v : data) l.push_back(v);
+  t0 = now_ms();
+  l.sort();
+  emit("eastl_list", "sort", n, round, now_ms() - t0);
+  t0 = now_ms();
+  long long sum = 0;
+  for (int v : l) sum += v;
+  emit("eastl_list", "traverse", n, round, now_ms() - t0);
+  sink = sum;
+}
+#endif
 static void run_arena_scan(const std::vector<int> &data, int round) {
   size_t n = data.size();
   lists_t l;
@@ -189,7 +328,17 @@ int main(int argc, char **argv) {
 #ifdef LISTS_HAVE_GLIB
       run_gslist,
 #endif
-      run_utlist, run_stdlist, run_arena_scan};
+      run_utlist, run_stdlist, run_kernel,
+#ifdef LISTS_HAVE_BOOST
+      run_boost,
+#endif
+#ifdef LISTS_HAVE_FOLLY
+      run_folly,
+#endif
+#ifdef LISTS_HAVE_EASTL
+      run_eastl,
+#endif
+      run_arena_scan};
   /* warmup at 1/10 size, round = -1 rows are dropped by the aggregator */
   std::vector<int> warm(data.begin(), data.begin() + (long)(n / 10));
   for (Runner r : runners) r(warm, -1);
