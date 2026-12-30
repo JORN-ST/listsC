@@ -291,11 +291,11 @@ void lists_sort_natural(lists_t *list) {
     lists_node_t *out_tail = LISTS_NULLPTR;
     size_t merges = 0;
     while (rest) {
-      lists_node_t *r1, *next;
+      lists_node_t *r1 = LISTS_NULLPTR, *next = LISTS_NULLPTR;
       lists_node_t *a = detect_run(rest, &r1);
       lists_node_t *b = r1 ? detect_run(r1, &next) : LISTS_NULLPTR;
       if (!r1) next = LISTS_NULLPTR;
-      lists_node_t *mtail;
+      lists_node_t *mtail = LISTS_NULLPTR;
       lists_node_t *merged = b ? merge_chains(a, b, &mtail) : a;
       if (!b) { mtail = merged; while (mtail->next) mtail = mtail->next; }
       else merges++;

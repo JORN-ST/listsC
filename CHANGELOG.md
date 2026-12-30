@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.8] - 2026-12-30
+
+- fix: portable benchmark timer (QueryPerformanceCounter on Windows), MSVC warnings (#4)
+
 ## [0.2.7] - 2026-12-30
 
 - fix: benchmark utlist setup O(n) prepend+reverse, direct free (#4)

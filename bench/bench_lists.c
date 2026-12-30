@@ -9,9 +9,19 @@
 #include <string.h>
 #include <time.h>
 static double now_ms(void) {
+#ifdef _WIN32
+  static long long freq = 0;
+  long long counter;
+  __declspec(dllimport) int __stdcall QueryPerformanceCounter(long long *);
+  __declspec(dllimport) int __stdcall QueryPerformanceFrequency(long long *);
+  if (!freq) QueryPerformanceFrequency(&freq);
+  QueryPerformanceCounter(&counter);
+  return (double)counter * 1000.0 / (double)freq;
+#else
   struct timespec ts;
   timespec_get(&ts, TIME_UTC);
   return ts.tv_sec * 1000.0 + ts.tv_nsec / 1e6;
+#endif
 }
 static unsigned rng_state;
 static int next_rand(void) {
