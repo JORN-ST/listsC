@@ -11,6 +11,7 @@
 #ifndef LISTS_H
 #define LISTS_H
 #include <stddef.h>
+#include <stdint.h>
 #include <stdio.h>
 #ifndef __cplusplus
 #include <stdatomic.h>
@@ -53,39 +54,62 @@ typedef size_t lists_atomic_size_t;
 /** @brief Atomic counter type (C11/C17 <stdatomic.h>). */
 typedef _Atomic size_t lists_atomic_size_t;
 #endif
-/** @brief One list node. 32 bytes, 16-byte aligned (_Alignas, C11/C17):
- *  value, access frequency, arena slot. */
+/** @brief 32-bit offset of a node inside the arena (node index, not a
+ *  byte offset). LISTS_NIL terminates a chain. Offsets stay valid when
+ *  the arena grows and reallocates, unlike raw node pointers. */
+typedef uint32_t lists_offset_t;
+/** @brief Null offset: end of chain / empty list. */
+#define LISTS_NIL UINT32_MAX
+/** @brief One list node. 16 bytes, 16-byte aligned (_Alignas, C11/C17):
+ *  value, access frequency and 32-bit arena offsets instead of a
+ *  64-bit next pointer, so twice as many nodes fit in a cache line. */
 typedef struct lists_node {
-  LISTS_ALIGNAS(16) int value;                 /**< Stored value. */
-  unsigned freq;             /**< Adaptive access counter (AI layer). */
-  int arena_index;           /**< Slot inside arena chunk, -1 if malloc'd. */
-  int reserved;              /**< Padding / future use. */
-  struct lists_node *next;   /**< Next node or null. */
+  LISTS_ALIGNAS(16) int value;   /**< Stored value. */
+  unsigned freq;                 /**< Adaptive access counter (AI layer). */
+  lists_offset_t next;           /**< Next node offset or LISTS_NIL. */
+  lists_offset_t arena_index;    /**< Own slot inside the arena. */
 } lists_node_t;
 #ifdef __cplusplus
-static_assert(sizeof(lists_node_t) <= 32, "node must stay cache friendly");
+static_assert(sizeof(lists_node_t) == 16, "offset node must stay 16 bytes");
 static_assert(LISTS_ALIGNOF(lists_node_t) == 16, "node must stay 16-byte aligned");
 #else
-_Static_assert(sizeof(lists_node_t) <= 32, "node must stay cache friendly");
+_Static_assert(sizeof(lists_node_t) == 16, "offset node must stay 16 bytes");
 _Static_assert(LISTS_ALIGNOF(lists_node_t) == 16, "node must stay 16-byte aligned");
 #endif
 typedef struct lists_arena lists_arena_t; /**< Opaque arena allocator. */
-/** @brief List handle. Zero-initialise or call lists_init(). */
+/** @brief List handle. Zero-initialise or call lists_init().
+ *  head/tail are 32-bit arena offsets; resolve them with lists_head(),
+ *  lists_tail() and lists_next() instead of dereferencing offsets. */
 typedef struct lists {
-  lists_node_t *head;  /**< First node. */
-  lists_node_t *tail;  /**< Last node, kept for O(1) push_back. */
+  lists_offset_t head; /**< First node offset or LISTS_NIL. */
+  lists_offset_t tail; /**< Last node offset, kept for O(1) push_back. */
   size_t size;         /**< Number of nodes. */
-  lists_arena_t *arena;/**< Optional arena, null for malloc nodes. */
+  lists_arena_t *arena;/**< Arena owning every node (created lazily). */
   lists_atomic_size_t op_count; /**< Atomic mutating-operation counter. */
 } lists_t;
 
-/** @brief Initialise an empty malloc-backed list. O(1). */
+/** @brief Node at an arena offset, or null for LISTS_NIL/out of range.
+ *  The pointer is invalidated by the next push that grows the arena;
+ *  the offset itself stays valid. */
+LISTS_NODISCARD lists_node_t *lists_node_at(const lists_t *list,
+                                            lists_offset_t offset);
+/** @brief First node or null when empty. */
+LISTS_NODISCARD lists_node_t *lists_head(const lists_t *list);
+/** @brief Last node or null when empty. */
+LISTS_NODISCARD lists_node_t *lists_tail(const lists_t *list);
+/** @brief Node after @p node or null at the end of the chain. */
+LISTS_NODISCARD lists_node_t *lists_next(const lists_t *list,
+                                         const lists_node_t *node);
+
+/** @brief Initialise an empty list. Nodes live in an arena created
+ *  lazily on the first push, linked by 32-bit offsets. O(1). */
 void lists_init(lists_t *list);
-/** @brief Initialise with arena allocation (chunk_nodes per chunk, 0 = 1024).
- *  Nodes are allocated sequentially in chunks: cache friendly, bulk free.
+/** @brief Initialise with a pre-sized arena (initial capacity in nodes,
+ *  0 = 1024; the arena doubles when full). Nodes are allocated
+ *  sequentially in one contiguous block: cache friendly, bulk free.
  *  @return false on allocation failure. */
 LISTS_NODISCARD bool lists_init_arena(lists_t *list, size_t chunk_nodes);
-/** @brief Free all nodes (and the arena). List becomes empty. O(n) or O(chunks). */
+/** @brief Free all nodes (and the arena). List becomes empty. O(1). */
 void lists_clear(lists_t *list);
 /** @brief Number of nodes. O(1). */
 LISTS_NODISCARD size_t lists_size(const lists_t *list);
@@ -140,8 +164,9 @@ void lists_reverse(lists_t *list);
 LISTS_NODISCARD bool lists_has_cycle(const lists_t *list);
 
 
-/** @brief Concatenate src onto dst in O(1); src becomes empty.
- *  Both lists must use the same allocator (both malloc or same arena). */
+/** @brief Concatenate src onto dst; src becomes empty. O(1) when both
+ *  lists share one arena, otherwise values are copied into dst's arena
+ *  in O(n). @return false on allocation failure (src then unchanged). */
 LISTS_NODISCARD bool lists_merge(lists_t *dst, lists_t *src);
 
 
@@ -173,8 +198,7 @@ LISTS_NODISCARD bool lists_merge_k(lists_t *dst, lists_t *lists[], size_t k);
 /** @brief Membership scan over arena values. Uses the hand-written SSE2
  *  assembly kernel (x86-64, LISTS_ENABLE_SSE2_ASM) where built, else
  *  AVX2 intrinsics, else scalar C. O(n) but vectorised and cache
- *  friendly; only valid for arena-backed lists.
- *  @return false for malloc-backed lists. */
+ *  friendly. Every list is arena-backed, so this always applies. */
 LISTS_NODISCARD bool lists_arena_contains(const lists_t *list, int value);
 
 /** @brief Scalar C reference for lists_arena_contains() (benchmark

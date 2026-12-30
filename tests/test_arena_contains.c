@@ -10,7 +10,7 @@ int main(void){
   assert(lists_remove(&a,999));
   assert(!lists_arena_contains(&a,999));
   lists_t m; lists_init(&m); assert(lists_push_back(&m,1));
-  assert(!lists_arena_contains(&m,1));
+  assert(lists_arena_contains(&m,1)); /* every list is arena-backed */
   /* scalar reference agrees with the (possibly SSE2 asm) scan */
   assert(lists_arena_contains_scalar(&a, 2997));
   assert(!lists_arena_contains_scalar(&a, 999));

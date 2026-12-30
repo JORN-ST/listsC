@@ -1,4 +1,5 @@
 #include "lists_threads.h"
+#include "lists_internal.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -15,22 +16,31 @@ typedef pthread_t lists_thread_t;
 #else
 #include <stdatomic.h>
 #endif
-typedef struct { lists_node_t **chunks; size_t n; atomic_size_t next; } job_t;
-static lists_node_t *merge2(lists_node_t *a, lists_node_t *b){
-  lists_node_t dummy={0}; lists_node_t *t=&dummy;
-  while(a&&b){ if(a->value<=b->value){t->next=a;a=a->next;}else{t->next=b;b=b->next;} t=t->next; }
-  t->next=a?a:b; return dummy.next;
+typedef struct { lists_node_t *nodes; lists_offset_t *chunks; size_t n; atomic_size_t next; } job_t;
+static lists_offset_t merge2(lists_node_t *nodes, lists_offset_t a, lists_offset_t b){
+  lists_offset_t head=LISTS_NIL, tail=LISTS_NIL;
+  while(a!=LISTS_NIL&&b!=LISTS_NIL){
+    lists_offset_t pick;
+    if(nodes[a].value<=nodes[b].value){pick=a;a=nodes[a].next;}
+    else{pick=b;b=nodes[b].next;}
+    if(tail!=LISTS_NIL)nodes[tail].next=pick;else head=pick;
+    tail=pick;
+  }
+  lists_offset_t rest=a!=LISTS_NIL?a:b;
+  if(tail!=LISTS_NIL)nodes[tail].next=rest;else head=rest;
+  return head;
 }
-static lists_node_t *msort(lists_node_t *h){
-  if(!h||!h->next) return h;
-  lists_node_t *slow=h,*fast=h->next;
-  while(fast&&fast->next){slow=slow->next;fast=fast->next->next;}
-  lists_node_t *r=slow->next; slow->next=NULL;
-  return merge2(msort(h),msort(r));
+static lists_offset_t msort(lists_node_t *nodes, lists_offset_t h){
+  if(h==LISTS_NIL||nodes[h].next==LISTS_NIL) return h;
+  lists_offset_t slow=h,fast=nodes[h].next;
+  while(fast!=LISTS_NIL&&nodes[fast].next!=LISTS_NIL){
+    slow=nodes[slow].next;fast=nodes[nodes[fast].next].next;}
+  lists_offset_t r=nodes[slow].next; nodes[slow].next=LISTS_NIL;
+  return merge2(nodes,msort(nodes,h),msort(nodes,r));
 }
 static void run_job(job_t *j){
   for(;;){ size_t i=atomic_fetch_add(&j->next,1); if(i>=j->n) break;
-    j->chunks[i]=msort(j->chunks[i]); }
+    j->chunks[i]=msort(j->nodes,j->chunks[i]); }
 }
 #if defined(_WIN32)
 static DWORD WINAPI worker(LPVOID p){ run_job((job_t*)p); return 0; }
@@ -76,21 +86,22 @@ void lists_sort_merge_parallel(lists_t *list, unsigned threads){
 #endif
 #endif
   if(threads==0||threads>cap) threads=cap;
-  if(!list||!list->head||!list->head->next) return;
-  if(threads<=1){ list->head=msort(list->head); }
+  if(!list||list->size<2) return;
+  lists_node_t *nodes=list->arena->nodes;
+  if(threads<=1){ list->head=msort(nodes,list->head); }
   else{
     size_t nchunks=threads*4;
-    lists_node_t **chunks=malloc(nchunks*sizeof(*chunks));
-    if(!chunks){ list->head=msort(list->head); }
+    lists_offset_t *chunks=malloc(nchunks*sizeof(*chunks));
+    if(!chunks){ list->head=msort(nodes,list->head); }
     else{
-      size_t total=0; for(lists_node_t *c=list->head;c;c=c->next) total++;
-      size_t per=(total+nchunks-1)/nchunks; size_t ci=0;
-      lists_node_t *cur=list->head;
-      while(cur&&ci<nchunks){ chunks[ci++]=cur; size_t k=1;
-        while(cur->next&&k<per){cur=cur->next;k++;}
-        lists_node_t *nx=cur->next; cur->next=NULL; cur=nx; }
+      size_t per=(list->size+nchunks-1)/nchunks; size_t ci=0;
+      lists_offset_t cur=list->head;
+      while(cur!=LISTS_NIL&&ci<nchunks){ chunks[ci++]=cur; size_t k=1;
+        while(nodes[cur].next!=LISTS_NIL&&k<per){cur=nodes[cur].next;k++;}
+        lists_offset_t nx=nodes[cur].next; nodes[cur].next=LISTS_NIL; cur=nx; }
       nchunks=ci;
-      job_t job; job.chunks=chunks; job.n=nchunks; atomic_init(&job.next,0);
+      job_t job; job.nodes=nodes; job.chunks=chunks; job.n=nchunks;
+      atomic_init(&job.next,0);
       lists_thread_t *th=malloc(threads*sizeof(*th)); unsigned started=0;
       if(th){
 #if defined(_WIN32)
@@ -106,11 +117,11 @@ void lists_sort_merge_parallel(lists_t *list, unsigned threads){
       if(!started) run_job(&job);
       while(nchunks>1){ size_t w=0;
         for(size_t i=0;i<nchunks;i+=2)
-          chunks[w++]=(i+1<nchunks)?merge2(chunks[i],chunks[i+1]):chunks[i];
+          chunks[w++]=(i+1<nchunks)?merge2(nodes,chunks[i],chunks[i+1]):chunks[i];
         nchunks=w; }
       list->head=chunks[0]; free(chunks);
     }
   }
   list->tail=list->head;
-  while(list->tail&&list->tail->next) list->tail=list->tail->next;
+  while(nodes[list->tail].next!=LISTS_NIL) list->tail=nodes[list->tail].next;
 }

@@ -1,4 +1,5 @@
 #include "lists.h"
+#include "lists_internal.h"
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
@@ -14,92 +15,85 @@
 #else
 #define LISTS_PREFETCH(p) ((void)0)
 #endif
-/* Arena: nodes, a parallel int values[] array (SIMD-scannable) and a
- * valid[] bitmap live in one chunk allocation, so sequential allocation
- * is cache friendly and bulk free is O(chunks). */
-struct lists_arena {
-  size_t chunk_nodes;
-  struct lists_chunk *chunks;
-  lists_node_t *free_list;
-};
-typedef struct lists_chunk {
-  struct lists_chunk *next;
-  size_t used;
-  size_t capacity;
-  lists_node_t *nodes;
-  int *values;
-  unsigned char *valid;
-} lists_chunk_t;
-LISTS_MAYBE_UNUSED static lists_chunk_t *arena_new_chunk(lists_arena_t *a) {
-  size_t n = a->chunk_nodes;
-  size_t bytes = sizeof(lists_chunk_t) + n * sizeof(lists_node_t) +
-                 n * sizeof(int) + n;
-  lists_chunk_t *c = (lists_chunk_t *)malloc(bytes);
-  if (!c) return LISTS_NULLPTR;
-  c->next = a->chunks; c->used = 0; c->capacity = n;
-  c->nodes = (lists_node_t *)(c + 1);
-  c->values = (int *)(c->nodes + n);
-  c->valid = (unsigned char *)(c->values + n);
-  memset(c->valid, 0, n);
-  a->chunks = c;
-  return c;
+/* Arena: one contiguous growable block of 16-byte nodes linked by
+ * 32-bit offsets, plus a parallel int values[] array (SIMD-scannable)
+ * and a valid[] bitmap. Sequential allocation is cache friendly,
+ * offsets survive reallocation, bulk free is O(1). */
+static bool arena_reserve(lists_arena_t *a, size_t capacity) {
+  if (capacity <= a->capacity) return true;
+  if (capacity > LISTS_NIL) capacity = LISTS_NIL;
+  lists_node_t *nodes =
+      (lists_node_t *)realloc(a->nodes, capacity * sizeof(*nodes));
+  if (!nodes) return false;
+  a->nodes = nodes;
+  int *values = (int *)realloc(a->values, capacity * sizeof(*values));
+  if (!values) return false;
+  a->values = values;
+  unsigned char *valid =
+      (unsigned char *)realloc(a->valid, capacity * sizeof(*valid));
+  if (!valid) return false;
+  memset(valid + a->capacity, 0, capacity - a->capacity);
+  a->valid = valid;
+  a->capacity = capacity;
+  return true;
 }
-LISTS_MAYBE_UNUSED static lists_node_t *node_new(lists_t *list, int value) {
-  lists_node_t *node;
-  if (list->arena) {
-    lists_arena_t *a = list->arena;
-    if (a->free_list) {
-      node = a->free_list; a->free_list = node->next;
-      /* recover chunk values slot through arena_index is not enough to
-       * find the chunk; store values pointer recovery via search is
-       * avoided by keeping slot valid flag update in node_free path. */
-    } else {
-      lists_chunk_t *c = a->chunks;
-      if (!c || c->used == c->capacity) c = arena_new_chunk(a);
-      if (!c) return LISTS_NULLPTR;
-      node = &c->nodes[c->used];
-      node->arena_index = (int)c->used;
-      c->values[c->used] = value;
-      c->valid[c->used] = 1;
-      c->used++;
-      node->value = value; node->freq = 0; node->reserved = 0;
-      node->next = LISTS_NULLPTR;
-      return node;
-    }
-    for (lists_chunk_t *c = a->chunks; c; c = c->next) {
-      if (node >= c->nodes && node < c->nodes + c->capacity) {
-        c->values[node->arena_index] = value;
-        c->valid[node->arena_index] = 1;
-        break;
-      }
-    }
-    node->value = value; node->freq = 0; node->next = LISTS_NULLPTR;
-    return node;
-  }
-  node = (lists_node_t *)malloc(sizeof(*node));
-  if (!node) return LISTS_NULLPTR;
-  node->value = value; node->freq = 0; node->arena_index = -1;
-  node->reserved = 0; node->next = LISTS_NULLPTR;
-  return node;
+static bool arena_ensure(lists_t *list) {
+  if (list->arena) return true;
+  lists_arena_t *a = (lists_arena_t *)calloc(1, sizeof(*a));
+  if (!a) return false;
+  a->initial = 1024;
+  a->free_head = LISTS_NIL;
+  list->arena = a;
+  return true;
 }
-LISTS_MAYBE_UNUSED static void node_free(lists_t *list, lists_node_t *node) {
-  if (list->arena) {
-    /* mark slot invalid so SIMD arena scan stays correct */
-    for (lists_chunk_t *c = list->arena->chunks; c; c = c->next) {
-      if (node >= c->nodes && node < c->nodes + c->capacity) {
-        c->valid[node->arena_index] = 0;
-        break;
-      }
-    }
-    node->next = list->arena->free_list;
-    list->arena->free_list = node;
+/* Allocate a node slot, return its offset or LISTS_NIL on failure. */
+static lists_offset_t node_new(lists_t *list, int value) {
+  if (!arena_ensure(list)) return LISTS_NIL;
+  lists_arena_t *a = list->arena;
+  lists_offset_t offset;
+  if (a->free_head != LISTS_NIL) {
+    offset = a->free_head;
+    a->free_head = a->nodes[offset].next;
   } else {
-    free(node);
+    if (a->used == a->capacity) {
+      size_t capacity = a->capacity ? a->capacity * 2 : a->initial;
+      if (!arena_reserve(a, capacity)) return LISTS_NIL;
+    }
+    if (a->used >= LISTS_NIL) return LISTS_NIL;
+    offset = (lists_offset_t)a->used++;
   }
+  lists_node_t *node = &a->nodes[offset];
+  node->value = value;
+  node->freq = 0;
+  node->next = LISTS_NIL;
+  node->arena_index = offset;
+  a->values[offset] = value;
+  a->valid[offset] = 1;
+  return offset;
+}
+static void node_free(lists_t *list, lists_offset_t offset) {
+  lists_arena_t *a = list->arena;
+  a->valid[offset] = 0; /* keep the SIMD arena scan correct */
+  a->nodes[offset].next = a->free_head;
+  a->free_head = offset;
+}
+
+lists_node_t *lists_node_at(const lists_t *list, lists_offset_t offset) {
+  return lists__node(list, offset);
+}
+lists_node_t *lists_head(const lists_t *list) {
+  return list->size ? lists__node(list, list->head) : LISTS_NULLPTR;
+}
+lists_node_t *lists_tail(const lists_t *list) {
+  return list->size ? lists__node(list, list->tail) : LISTS_NULLPTR;
+}
+lists_node_t *lists_next(const lists_t *list, const lists_node_t *node) {
+  return node ? lists__node(list, node->next) : LISTS_NULLPTR;
 }
 
 void lists_init(lists_t *list) {
-  list->head = list->tail = LISTS_NULLPTR; list->size = 0;
+  list->head = list->tail = LISTS_NIL;
+  list->size = 0;
   list->arena = LISTS_NULLPTR;
   atomic_init(&list->op_count, 0);
 }
@@ -109,38 +103,35 @@ size_t lists_op_count(const lists_t *list) {
 static void count_op(lists_t *list) { atomic_fetch_add(&list->op_count, 1); }
 bool lists_init_arena(lists_t *list, size_t chunk_nodes) {
   lists_init(list);
-  list->arena = (lists_arena_t *)calloc(1, sizeof(lists_arena_t));
-  if (!list->arena) return false;
-  list->arena->chunk_nodes = chunk_nodes ? chunk_nodes : 1024;
-  return true;
+  if (!arena_ensure(list)) return false;
+  list->arena->initial = chunk_nodes ? chunk_nodes : 1024;
+  return arena_reserve(list->arena, list->arena->initial);
 }
 void lists_clear(lists_t *list) {
   if (list->arena) {
-    lists_chunk_t *c = list->arena->chunks;
-    while (c) { lists_chunk_t *next = c->next; free(c); c = next; }
+    free(list->arena->nodes);
+    free(list->arena->values);
+    free(list->arena->valid);
     free(list->arena);
-  } else {
-    lists_node_t *n = list->head;
-    while (n) { lists_node_t *next = n->next; free(n); n = next; }
   }
-  list->head = list->tail = LISTS_NULLPTR; list->size = 0;
+  list->head = list->tail = LISTS_NIL;
+  list->size = 0;
   list->arena = LISTS_NULLPTR;
   atomic_store(&list->op_count, 0);
 }
 size_t lists_size(const lists_t *list) { return list->size; }
 bool lists_empty(const lists_t *list) { return list->size == 0; }
 
-
 bool lists_push_front(lists_t *list, int value) {
-  lists_node_t *n = node_new(list, value);
-  if (!n) return false;
-  n->next = list->head; list->head = n;
-  if (!list->tail) list->tail = n;
+  lists_offset_t offset = node_new(list, value);
+  if (offset == LISTS_NIL) return false;
+  list->arena->nodes[offset].next = list->size ? list->head : LISTS_NIL;
+  list->head = offset;
+  if (!list->size) list->tail = offset;
   list->size++;
   count_op(list);
   return true;
 }
-
 
 bool lists_push_front_long(lists_t *list, long value) {
   return lists_push_front(list, (int)value);
@@ -149,273 +140,401 @@ bool lists_push_front_unsigned(lists_t *list, unsigned value) {
   return lists_push_front(list, (int)value);
 }
 bool lists_push_back(lists_t *list, int value) {
-  lists_node_t *n = node_new(list, value);
-  if (!n) return false;
-  if (list->tail) list->tail->next = n; else list->head = n;
-  list->tail = n; list->size++;
+  lists_offset_t offset = node_new(list, value);
+  if (offset == LISTS_NIL) return false;
+  if (list->size)
+    list->arena->nodes[list->tail].next = offset;
+  else
+    list->head = offset;
+  list->tail = offset;
+  list->size++;
   count_op(list);
   return true;
 }
-
 
 bool lists_pop_front(lists_t *list, int *out) {
-  if (!list->head) return false;
-  lists_node_t *n = list->head;
-  if (out) *out = n->value;
-  list->head = n->next;
-  if (!list->head) list->tail = LISTS_NULLPTR;
-  list->size--;
-  node_free(list, n);
+  if (!list->size) return false;
+  lists_offset_t offset = list->head;
+  lists_node_t *node = &list->arena->nodes[offset];
+  if (out) *out = node->value;
+  list->head = node->next;
+  if (--list->size == 0) list->tail = LISTS_NIL;
+  node_free(list, offset);
   count_op(list);
   return true;
 }
 
-
 bool lists_remove(lists_t *list, int value) {
-  lists_node_t *prev = LISTS_NULLPTR, *n = list->head;
-  while (n) {
-    LISTS_PREFETCH(n->next);
-    if (n->value == value) {
-      if (prev) prev->next = n->next; else list->head = n->next;
-      if (list->tail == n) list->tail = prev;
-      list->size--;
-      node_free(list, n);
+  lists_node_t *nodes = list->arena ? list->arena->nodes : LISTS_NULLPTR;
+  lists_offset_t prev = LISTS_NIL, offset = list->size ? list->head : LISTS_NIL;
+  while (offset != LISTS_NIL) {
+    lists_offset_t next = nodes[offset].next;
+    if (next != LISTS_NIL) LISTS_PREFETCH(&nodes[next]);
+    if (nodes[offset].value == value) {
+      if (prev != LISTS_NIL)
+        nodes[prev].next = next;
+      else
+        list->head = next;
+      if (list->tail == offset) list->tail = prev;
+      if (--list->size == 0) list->head = list->tail = LISTS_NIL;
+      node_free(list, offset);
       count_op(list);
       return true;
     }
-    prev = n; n = n->next;
+    prev = offset;
+    offset = next;
   }
   return false;
 }
 
-
 lists_node_t *lists_find(lists_t *list, int value) {
-  for (lists_node_t *n = list->head; n; n = n->next) {
-    LISTS_PREFETCH(n->next);
-    if (n->value == value) return n;
+  if (!list->size) return LISTS_NULLPTR;
+  lists_node_t *nodes = list->arena->nodes;
+  for (lists_offset_t offset = list->head; offset != LISTS_NIL;
+       offset = nodes[offset].next) {
+    lists_offset_t next = nodes[offset].next;
+    if (next != LISTS_NIL) LISTS_PREFETCH(&nodes[next]);
+    if (nodes[offset].value == value) return &nodes[offset];
   }
   return LISTS_NULLPTR;
 }
 
-
 void lists_print(const lists_t *list, FILE *stream) {
   bool first = true;
-  for (lists_node_t *n = list->head; n; n = n->next) {
-    fprintf(stream, first ? "%d" : " %d", n->value);
-    first = false;
+  if (list->size) {
+    const lists_node_t *nodes = list->arena->nodes;
+    for (lists_offset_t offset = list->head; offset != LISTS_NIL;
+         offset = nodes[offset].next) {
+      fprintf(stream, first ? "%d" : " %d", nodes[offset].value);
+      first = false;
+    }
   }
   fputc('\n', stream);
 }
 
-
 void lists_reverse(lists_t *list) {
-  lists_node_t *prev = LISTS_NULLPTR, *n = list->head;
+  if (list->size < 2) return;
+  lists_node_t *nodes = list->arena->nodes;
+  lists_offset_t prev = LISTS_NIL, offset = list->head;
   list->tail = list->head;
-  while (n) {
-    LISTS_TYPEOF(n) next = n->next;
-    LISTS_PREFETCH(next);
-    n->next = prev; prev = n; n = next;
+  while (offset != LISTS_NIL) {
+    lists_offset_t next = nodes[offset].next;
+    if (next != LISTS_NIL) LISTS_PREFETCH(&nodes[next]);
+    nodes[offset].next = prev;
+    prev = offset;
+    offset = next;
   }
   list->head = prev;
 }
 
-
 bool lists_has_cycle(const lists_t *list) {
-  lists_node_t *slow = list->head, *fast = list->head;
-  while (fast && fast->next) {
-    slow = slow->next;
-    fast = fast->next->next;
+  if (list->size < 2) return false;
+  const lists_node_t *nodes = list->arena->nodes;
+  lists_offset_t slow = list->head, fast = list->head;
+  while (fast != LISTS_NIL && nodes[fast].next != LISTS_NIL) {
+    slow = nodes[slow].next;
+    fast = nodes[nodes[fast].next].next;
     if (slow == fast) return true;
   }
   return false;
 }
 
-
 bool lists_merge(lists_t *dst, lists_t *src) {
-  if (dst->arena != src->arena) return false;
-  if (!src->head) return true;
-  if (dst->tail) dst->tail->next = src->head; else dst->head = src->head;
-  dst->tail = src->tail;
-  dst->size += src->size;
-  src->head = src->tail = LISTS_NULLPTR; src->size = 0;
+  if (!src->size) return true;
+  if (dst->arena && dst->arena == src->arena) {
+    /* same arena: O(1) offset splice */
+    if (dst->size)
+      dst->arena->nodes[dst->tail].next = src->head;
+    else
+      dst->head = src->head;
+    dst->tail = src->tail;
+    dst->size += src->size;
+  } else {
+    /* different arenas: offsets are arena-local, copy the values */
+    const lists_node_t *nodes = src->arena->nodes;
+    for (lists_offset_t offset = src->head; offset != LISTS_NIL;
+         offset = nodes[offset].next)
+      if (!lists_push_back(dst, nodes[offset].value)) return false;
+    lists_clear(src);
+    return true;
+  }
+  src->head = src->tail = LISTS_NIL;
+  src->size = 0;
   return true;
 }
-/* Merge two sorted node chains; branchless-style selection, prefetched. */
-LISTS_MAYBE_UNUSED static lists_node_t *merge_chains(lists_node_t *a, lists_node_t *b,
-                                  lists_node_t **tail_out) {
-  lists_node_t dummy; dummy.next = LISTS_NULLPTR;
-  lists_node_t *tail = &dummy;
-  while (a && b) {
-    LISTS_PREFETCH(a->next); LISTS_PREFETCH(b->next);
-    bool take_a = a->value <= b->value;
-    lists_node_t *pick = take_a ? a : b;
-    a = take_a ? a->next : a;
-    b = take_a ? b : b->next;
-    tail->next = pick; tail = pick;
+/* Merge two sorted offset chains; branchless-style selection, prefetched. */
+static lists_offset_t merge_chains(lists_node_t *nodes, lists_offset_t a,
+                                   lists_offset_t b,
+                                   lists_offset_t *tail_out) {
+  lists_offset_t head = LISTS_NIL, tail = LISTS_NIL;
+  while (a != LISTS_NIL && b != LISTS_NIL) {
+    if (nodes[a].next != LISTS_NIL) LISTS_PREFETCH(&nodes[nodes[a].next]);
+    if (nodes[b].next != LISTS_NIL) LISTS_PREFETCH(&nodes[nodes[b].next]);
+    bool take_a = nodes[a].value <= nodes[b].value;
+    lists_offset_t pick = take_a ? a : b;
+    a = take_a ? nodes[a].next : a;
+    b = take_a ? b : nodes[b].next;
+    if (tail != LISTS_NIL)
+      nodes[tail].next = pick;
+    else
+      head = pick;
+    tail = pick;
   }
-  tail->next = a ? a : b;
-  while (tail->next) tail = tail->next;
+  lists_offset_t rest = a != LISTS_NIL ? a : b;
+  if (tail != LISTS_NIL)
+    nodes[tail].next = rest;
+  else
+    head = tail = rest;
+  while (tail != LISTS_NIL && nodes[tail].next != LISTS_NIL)
+    tail = nodes[tail].next;
   *tail_out = tail;
-  return dummy.next;
+  return head;
 }
-LISTS_MAYBE_UNUSED static lists_node_t *split_run(lists_node_t *head, size_t width,
-                               lists_node_t **rest) {
-  if (!head) { *rest = LISTS_NULLPTR; return LISTS_NULLPTR; }
-  lists_node_t *n = head;
-  for (size_t i = 1; i < width && n->next; i++) n = n->next;
-  *rest = n->next; n->next = LISTS_NULLPTR;
+static lists_offset_t split_run(lists_node_t *nodes, lists_offset_t head,
+                                size_t width, lists_offset_t *rest) {
+  if (head == LISTS_NIL) {
+    *rest = LISTS_NIL;
+    return LISTS_NIL;
+  }
+  lists_offset_t offset = head;
+  for (size_t i = 1; i < width && nodes[offset].next != LISTS_NIL; i++)
+    offset = nodes[offset].next;
+  *rest = nodes[offset].next;
+  nodes[offset].next = LISTS_NIL;
   return head;
 }
 
-
 void lists_sort_merge(lists_t *list) {
   if (list->size < 2) return;
+  lists_node_t *nodes = list->arena->nodes;
   for (size_t width = 1; width < list->size; width *= 2) {
-    lists_node_t *rest = list->head, *out_head = LISTS_NULLPTR;
-    lists_node_t *out_tail = LISTS_NULLPTR;
-    while (rest) {
-      lists_node_t *r1, *r2, *next;
-      lists_node_t *a = split_run(rest, width, &r1);
-      lists_node_t *b = split_run(r1, width, &next);
-      lists_node_t *mtail;
-      lists_node_t *merged = merge_chains(a, b, &mtail);
-      (void)r2;
-      if (out_tail) out_tail->next = merged; else out_head = merged;
+    lists_offset_t rest = list->head, out_head = LISTS_NIL;
+    lists_offset_t out_tail = LISTS_NIL;
+    while (rest != LISTS_NIL) {
+      lists_offset_t r1, next;
+      lists_offset_t a = split_run(nodes, rest, width, &r1);
+      lists_offset_t b = split_run(nodes, r1, width, &next);
+      lists_offset_t mtail;
+      lists_offset_t merged = merge_chains(nodes, a, b, &mtail);
+      if (out_tail != LISTS_NIL)
+        nodes[out_tail].next = merged;
+      else
+        out_head = merged;
       out_tail = mtail;
       rest = next;
     }
-    list->head = out_head; list->tail = out_tail;
+    list->head = out_head;
+    list->tail = out_tail;
   }
 }
 
-
-LISTS_MAYBE_UNUSED static lists_node_t *detect_run(lists_node_t *head, lists_node_t **rest) {
-  if (!head || !head->next) { *rest = LISTS_NULLPTR; return head; }
-  bool descending = head->next->value < head->value;
-  lists_node_t *n = head->next;
-  while (n->next && (descending ? n->next->value < n->value
-                                : n->next->value >= n->value))
-    n = n->next;
-  *rest = n->next; n->next = LISTS_NULLPTR;
+static lists_offset_t detect_run(lists_node_t *nodes, lists_offset_t head,
+                                 lists_offset_t *rest) {
+  if (head == LISTS_NIL || nodes[head].next == LISTS_NIL) {
+    *rest = LISTS_NIL;
+    return head;
+  }
+  lists_offset_t second = nodes[head].next;
+  bool descending = nodes[second].value < nodes[head].value;
+  lists_offset_t offset = second;
+  while (nodes[offset].next != LISTS_NIL &&
+         (descending ? nodes[nodes[offset].next].value < nodes[offset].value
+                     : nodes[nodes[offset].next].value >= nodes[offset].value))
+    offset = nodes[offset].next;
+  *rest = nodes[offset].next;
+  nodes[offset].next = LISTS_NIL;
   if (descending) { /* reverse run in place */
-    lists_node_t *prev = LISTS_NULLPTR, *cur = head;
-    while (cur) { lists_node_t *nx = cur->next; cur->next = prev; prev = cur; cur = nx; }
+    lists_offset_t prev = LISTS_NIL, cur = head;
+    while (cur != LISTS_NIL) {
+      lists_offset_t nx = nodes[cur].next;
+      nodes[cur].next = prev;
+      prev = cur;
+      cur = nx;
+    }
     return prev;
   }
   return head;
 }
 void lists_sort_natural(lists_t *list) {
   if (list->size < 2) return;
+  lists_node_t *nodes = list->arena->nodes;
   for (;;) {
-    lists_node_t *rest = list->head, *out_head = LISTS_NULLPTR;
-    lists_node_t *out_tail = LISTS_NULLPTR;
+    lists_offset_t rest = list->head, out_head = LISTS_NIL;
+    lists_offset_t out_tail = LISTS_NIL;
     size_t merges = 0;
-    while (rest) {
-      lists_node_t *r1 = LISTS_NULLPTR, *next = LISTS_NULLPTR;
-      lists_node_t *a = detect_run(rest, &r1);
-      lists_node_t *b = r1 ? detect_run(r1, &next) : LISTS_NULLPTR;
-      if (!r1) next = LISTS_NULLPTR;
-      lists_node_t *mtail = LISTS_NULLPTR;
-      lists_node_t *merged = b ? merge_chains(a, b, &mtail) : a;
-      if (!b) { mtail = merged; while (mtail->next) mtail = mtail->next; }
-      else merges++;
-      if (out_tail) out_tail->next = merged; else out_head = merged;
+    while (rest != LISTS_NIL) {
+      lists_offset_t r1 = LISTS_NIL, next = LISTS_NIL;
+      lists_offset_t a = detect_run(nodes, rest, &r1);
+      lists_offset_t b =
+          r1 != LISTS_NIL ? detect_run(nodes, r1, &next) : LISTS_NIL;
+      lists_offset_t mtail = LISTS_NIL;
+      lists_offset_t merged =
+          b != LISTS_NIL ? merge_chains(nodes, a, b, &mtail) : a;
+      if (b == LISTS_NIL) {
+        mtail = merged;
+        while (nodes[mtail].next != LISTS_NIL) mtail = nodes[mtail].next;
+      } else {
+        merges++;
+      }
+      if (out_tail != LISTS_NIL)
+        nodes[out_tail].next = merged;
+      else
+        out_head = merged;
       out_tail = mtail;
       rest = next;
     }
-    list->head = out_head; list->tail = out_tail;
+    list->head = out_head;
+    list->tail = out_tail;
     if (merges == 0) break;
   }
 }
 
-
 void lists_sort_radix(lists_t *list) {
   if (list->size < 2) return;
+  lists_node_t *nodes = list->arena->nodes;
   for (int pass = 0; pass < 4; pass++) {
-    lists_node_t *heads[256] = {0};
-    lists_node_t *tails[256] = {0};
-    lists_node_t *n = list->head;
-    while (n) {
-      lists_node_t *next = n->next;
-      LISTS_PREFETCH(next);
-      uint32_t key = ((uint32_t)n->value) ^ 0x80000000u;
+    lists_offset_t heads[256], tails[256];
+    for (int i = 0; i < 256; i++) heads[i] = tails[i] = LISTS_NIL;
+    lists_offset_t offset = list->head;
+    while (offset != LISTS_NIL) {
+      lists_offset_t next = nodes[offset].next;
+      if (next != LISTS_NIL) LISTS_PREFETCH(&nodes[next]);
+      uint32_t key = ((uint32_t)nodes[offset].value) ^ 0x80000000u;
       unsigned bucket = (key >> (pass * 8)) & 0xFFu;
-      n->next = LISTS_NULLPTR;
-      if (tails[bucket]) tails[bucket]->next = n; else heads[bucket] = n;
-      tails[bucket] = n;
-      n = next;
+      nodes[offset].next = LISTS_NIL;
+      if (tails[bucket] != LISTS_NIL)
+        nodes[tails[bucket]].next = offset;
+      else
+        heads[bucket] = offset;
+      tails[bucket] = offset;
+      offset = next;
     }
-    lists_node_t *head = LISTS_NULLPTR, *tail = LISTS_NULLPTR;
+    lists_offset_t head = LISTS_NIL, tail = LISTS_NIL;
     for (int i = 0; i < 256; i++) {
-      if (!heads[i]) continue;
-      if (tail) tail->next = heads[i]; else head = heads[i];
+      if (heads[i] == LISTS_NIL) continue;
+      if (tail != LISTS_NIL)
+        nodes[tail].next = heads[i];
+      else
+        head = heads[i];
       tail = tails[i];
     }
-    list->head = head; list->tail = tail;
+    list->head = head;
+    list->tail = tail;
   }
 }
 
-
 void lists_sort_insertion(lists_t *list) {
-  lists_node_t *sorted = LISTS_NULLPTR, *n = list->head;
-  while (n) {
-    lists_node_t *next = n->next;
-    if (!sorted || n->value < sorted->value) {
-      n->next = sorted; sorted = n;
+  if (list->size < 2) return;
+  lists_node_t *nodes = list->arena->nodes;
+  lists_offset_t sorted = LISTS_NIL, offset = list->head;
+  while (offset != LISTS_NIL) {
+    lists_offset_t next = nodes[offset].next;
+    if (sorted == LISTS_NIL || nodes[offset].value < nodes[sorted].value) {
+      nodes[offset].next = sorted;
+      sorted = offset;
     } else {
-      lists_node_t *s = sorted;
-      while (s->next && s->next->value <= n->value) s = s->next;
-      n->next = s->next; s->next = n;
+      lists_offset_t s = sorted;
+      while (nodes[s].next != LISTS_NIL &&
+             nodes[nodes[s].next].value <= nodes[offset].value)
+        s = nodes[s].next;
+      nodes[offset].next = nodes[s].next;
+      nodes[s].next = offset;
     }
-    n = next;
+    offset = next;
   }
   list->head = sorted;
   list->tail = sorted;
-  while (list->tail && list->tail->next) list->tail = list->tail->next;
+  while (nodes[list->tail].next != LISTS_NIL)
+    list->tail = nodes[list->tail].next;
 }
 
-
-typedef struct { lists_node_t *node; } heap_entry_t;
-LISTS_MAYBE_UNUSED static void heap_sift_down(heap_entry_t *h, size_t n, size_t i) {
+typedef struct {
+  lists_offset_t offset;
+} heap_entry_t;
+static void heap_sift_down(const lists_node_t *nodes, heap_entry_t *h,
+                           size_t n, size_t i) {
   for (;;) {
-    size_t l = 2*i+1, r = 2*i+2, smallest = i;
-    if (l < n && h[l].node->value < h[smallest].node->value) smallest = l;
-    if (r < n && h[r].node->value < h[smallest].node->value) smallest = r;
+    size_t l = 2 * i + 1, r = 2 * i + 2, smallest = i;
+    if (l < n && nodes[h[l].offset].value < nodes[h[smallest].offset].value)
+      smallest = l;
+    if (r < n && nodes[h[r].offset].value < nodes[h[smallest].offset].value)
+      smallest = r;
     if (smallest == i) break;
-    heap_entry_t tmp = h[i]; h[i] = h[smallest]; h[smallest] = tmp;
+    heap_entry_t tmp = h[i];
+    h[i] = h[smallest];
+    h[smallest] = tmp;
     i = smallest;
   }
 }
 bool lists_merge_k(lists_t *dst, lists_t *lists[], size_t k) {
-  if (!dst || dst->head || k == 0) return false;
-  for (size_t i = 0; i < k; i++)
-    if (lists[i]->arena != dst->arena) return false;
+  if (!dst || dst->size || k == 0) return false;
   heap_entry_t *heap = (heap_entry_t *)malloc(k * sizeof(*heap));
   if (!heap) return false;
   size_t hn = 0;
+  /* Offsets are arena-local: adopt the first source arena when dst has
+   * none. Sources in another arena are copied value by value into a
+   * temporary chain living in dst's arena, so the heap merge below
+   * only ever sees sorted offset chains from one arena. */
   for (size_t i = 0; i < k; i++) {
-    if (lists[i]->head) heap[hn++].node = lists[i]->head;
-    dst->size += lists[i]->size;
-    lists[i]->head = lists[i]->tail = LISTS_NULLPTR; lists[i]->size = 0;
+    if (!lists[i]->size) continue;
+    if (!dst->arena) {
+      dst->arena = lists[i]->arena;
+      lists[i]->arena = LISTS_NULLPTR;
+      heap[hn++].offset = lists[i]->head;
+      dst->size += lists[i]->size;
+      lists[i]->head = lists[i]->tail = LISTS_NIL;
+      lists[i]->size = 0;
+    } else if (lists[i]->arena == dst->arena) {
+      heap[hn++].offset = lists[i]->head;
+      dst->size += lists[i]->size;
+      lists[i]->head = lists[i]->tail = LISTS_NIL;
+      lists[i]->size = 0;
+    } else {
+      lists_t tmp;
+      lists_init(&tmp);
+      tmp.arena = dst->arena; /* borrow: never lists_clear(&tmp) */
+      const lists_node_t *nodes = lists[i]->arena->nodes;
+      for (lists_offset_t offset = lists[i]->head; offset != LISTS_NIL;
+           offset = nodes[offset].next) {
+        if (!lists_push_back(&tmp, nodes[offset].value)) {
+          free(heap);
+          return false;
+        }
+      }
+      heap[hn++].offset = tmp.head;
+      dst->size += tmp.size;
+      lists_clear(lists[i]);
+    }
   }
-  for (size_t i = hn/2; i-- > 0;) heap_sift_down(heap, hn, i);
-  lists_node_t dummy; dummy.next = LISTS_NULLPTR;
-  lists_node_t *tail = &dummy;
+  if (!hn) {
+    free(heap);
+    return true;
+  }
+  lists_node_t *nodes = dst->arena->nodes;
+  for (size_t i = hn / 2; i-- > 0;) heap_sift_down(nodes, heap, hn, i);
+  lists_offset_t head = LISTS_NIL, tail = LISTS_NIL;
   while (hn) {
-    lists_node_t *pick = heap[0].node;
-    LISTS_PREFETCH(pick->next);
-    if (pick->next) { heap[0].node = pick->next; }
-    else { heap[0] = heap[--hn]; }
-    if (hn) heap_sift_down(heap, hn, 0);
-    tail->next = pick; tail = pick;
+    lists_offset_t pick = heap[0].offset;
+    lists_offset_t next = nodes[pick].next;
+    if (next != LISTS_NIL) {
+      LISTS_PREFETCH(&nodes[next]);
+      heap[0].offset = next;
+    } else {
+      heap[0] = heap[--hn];
+    }
+    if (hn) heap_sift_down(nodes, heap, hn, 0);
+    if (tail != LISTS_NIL)
+      nodes[tail].next = pick;
+    else
+      head = pick;
+    tail = pick;
   }
-  tail->next = LISTS_NULLPTR;
-  dst->head = dummy.next; dst->tail = dst->head ? tail : LISTS_NULLPTR;
+  nodes[tail].next = LISTS_NIL;
+  dst->head = head;
+  dst->tail = tail;
   free(heap);
   return true;
 }
-
-
 
 lists_simd_t lists_simd_level(void) {
 #if defined(LISTS_HAVE_SSE2_ASM) && (defined(__x86_64__) || defined(_M_X64))
@@ -451,55 +570,51 @@ lists_simd_t lists_simd_level(void) {
 
 bool lists_arena_contains_scalar(const lists_t *list, int value) {
   if (!list->arena) return false;
-  for (lists_chunk_t *c = list->arena->chunks; c; c = c->next)
-    for (size_t i = 0; i < c->used; i++)
-      if (c->valid[i] && c->values[i] == value) return true;
+  const lists_arena_t *a = list->arena;
+  for (size_t i = 0; i < a->used; i++)
+    if (a->valid[i] && a->values[i] == value) return true;
   return false;
 }
 
 bool lists_arena_contains(const lists_t *list, int value) {
   if (!list->arena) return false;
+  const lists_arena_t *a = list->arena;
 #ifdef LISTS_HAVE_SSE2_ASM
-  for (lists_chunk_t *c = list->arena->chunks; c; c = c->next) {
-    size_t i = 0;
-    while (i < c->used) {
-      lists_simd_t simd = lists_simd_level();
-      long hit =
+  size_t i = 0;
+  while (i < a->used) {
+    lists_simd_t simd = lists_simd_level();
+    long hit =
 #ifdef LISTS_HAVE_AVX512_ASM
-          simd == LISTS_SIMD_AVX512
-              ? lists_arena_scan_avx512(c->values + i, c->used - i, value)
-              :
+        simd == LISTS_SIMD_AVX512
+            ? lists_arena_scan_avx512(a->values + i, a->used - i, value)
+            :
 #endif
-          simd == LISTS_SIMD_AVX2
-              ? lists_arena_scan_avx2(c->values + i, c->used - i, value)
-              : lists_arena_scan_sse2(c->values + i, c->used - i, value);
-      if (hit < 0) break;
-      i += (size_t)hit;
-      if (c->valid[i]) return true;
-      i++; /* stale slot: resume after it */
-    }
+        simd == LISTS_SIMD_AVX2
+            ? lists_arena_scan_avx2(a->values + i, a->used - i, value)
+            : lists_arena_scan_sse2(a->values + i, a->used - i, value);
+    if (hit < 0) break;
+    i += (size_t)hit;
+    if (a->valid[i]) return true;
+    i++; /* stale slot: resume after it */
   }
   return false;
 #else
-  for (lists_chunk_t *c = list->arena->chunks; c; c = c->next) {
-    size_t i = 0;
+  size_t i = 0;
 #ifdef LISTS_HAVE_AVX2
-    __m256i needle = _mm256_set1_epi32(value);
-    for (; i + 8 <= c->used; i += 8) {
-      __m256i vals = _mm256_loadu_si256((const __m256i *)(c->values + i));
-      __m256i eq = _mm256_cmpeq_epi32(vals, needle);
-      unsigned mask = (unsigned)_mm256_movemask_epi8(eq);
-      while (mask) {
-        unsigned bit = (unsigned)__builtin_ctz(mask);
-        if (c->valid[i + bit/4]) return true;
-        mask &= mask - 1;
-      }
+  __m256i needle = _mm256_set1_epi32(value);
+  for (; i + 8 <= a->used; i += 8) {
+    __m256i vals = _mm256_loadu_si256((const __m256i *)(a->values + i));
+    __m256i eq = _mm256_cmpeq_epi32(vals, needle);
+    unsigned mask = (unsigned)_mm256_movemask_epi8(eq);
+    while (mask) {
+      unsigned bit = (unsigned)__builtin_ctz(mask);
+      if (a->valid[i + bit / 4]) return true;
+      mask &= mask - 1;
     }
-#endif
-    for (; i < c->used; i++)
-      if (c->valid[i] && c->values[i] == value) return true;
   }
+#endif
+  for (; i < a->used; i++)
+    if (a->valid[i] && a->values[i] == value) return true;
   return false;
 #endif
 }
-

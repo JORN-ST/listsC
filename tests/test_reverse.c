@@ -7,7 +7,7 @@ int main(void){
   for(int i=0;i<5;i++) assert(lists_push_back(&l,i));
   lists_reverse(&l);
   int expect=4;
-  for(lists_node_t*n=l.head;n;n=n->next) assert(n->value==expect--);
-  assert(l.tail->value==0);
+  for(lists_node_t*n=lists_head(&l);n;n=lists_next(&l,n)) assert(n->value==expect--);
+  assert(lists_tail(&l)->value==0);
   lists_clear(&l); return 0;
 }

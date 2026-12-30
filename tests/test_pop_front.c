@@ -8,6 +8,6 @@ int main(void){
   assert(lists_push_back(&l,10)); assert(lists_push_back(&l,20));
   assert(lists_pop_front(&l,&v) && v==10);
   assert(lists_pop_front(&l,LISTS_NULLPTR));
-  assert(lists_empty(&l) && l.tail==LISTS_NULLPTR);
+  assert(lists_empty(&l) && l.tail==LISTS_NIL);
   lists_clear(&l); return 0;
 }

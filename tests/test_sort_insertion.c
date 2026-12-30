@@ -8,6 +8,6 @@ int main(void){
   for(int i=0;i<5;i++) assert(lists_push_back(&l,v[i]));
   lists_sort_insertion(&l);
   int expect[]={1,1,3,4,5}; int i=0;
-  for(lists_node_t*n=l.head;n;n=n->next) assert(n->value==expect[i++]);
+  for(lists_node_t*n=lists_head(&l);n;n=lists_next(&l,n)) assert(n->value==expect[i++]);
   lists_clear(&l); return 0;
 }

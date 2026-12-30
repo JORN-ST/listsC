@@ -91,7 +91,7 @@ static void run_lists(const std::vector<int> &data, int round, bool radix) {
   emit(name, "sort", n, round, now_ms() - t0);
   t0 = now_ms();
   long long sum = 0;
-  for (lists_node_t *p = l.head; p; p = p->next) sum += p->value;
+  for (lists_node_t *p = lists_head(&l); p; p = lists_next(&l, p)) sum += p->value;
   emit(name, "traverse", n, round, now_ms() - t0);
   sink = sum;
   lists_clear(&l);

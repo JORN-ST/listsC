@@ -8,7 +8,7 @@ int main(void){
   for(int i=0;i<100;i++) assert(lists_push_back(&l,i));
   lists_ai_t ai; lists_ai_init(&ai);
   for(int i=0;i<50;i++) assert(lists_ai_access(&ai,&l,99));
-  assert(l.head->value==99); /* learned move-to-front */
+  assert(lists_head(&l)->value==99); /* learned move-to-front */
   assert(lists_ai_predict_hot(&ai,&l,99));
   assert(!lists_ai_access(&ai,&l,12345));
   lists_clear(&l);
@@ -22,7 +22,7 @@ int main(void){
     assert(lists_push_back(&r,(int)(rng>>16)%1000)); }
   lists_sort_kind_t kind=lists_ai_sort(&r);
   assert(kind==LISTS_SORT_RADIX);
-  for(lists_node_t*n=r.head;n&&n->next;n=n->next) assert(n->value<=n->next->value);
+  for(lists_node_t*n=lists_head(&r);n&&lists_next(&r,n);n=lists_next(&r,n)) assert(n->value<=lists_next(&r,n)->value);
   lists_clear(&r);
   float f[4]={10.f,0.5f,20.f,0.5f}; lists_sort_kind_t out;
   (void)lists_ai_onnx_choose("no-such-model.onnx",f,&out); /* fallback path */

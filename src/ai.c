@@ -1,4 +1,5 @@
 #include "lists_ai.h"
+#include "lists_internal.h"
 #include <math.h>
 #include <stdlib.h>
 void lists_ai_init(lists_ai_t *ai) {
@@ -7,24 +8,26 @@ void lists_ai_init(lists_ai_t *ai) {
 }
 lists_node_t *lists_ai_access(lists_ai_t *ai, lists_t *list, int value) {
   ai->accesses++;
-  lists_node_t *prev = LISTS_NULLPTR, *n = list->head;
+  if (!list->size) return LISTS_NULLPTR;
+  lists_node_t *nodes = list->arena->nodes;
+  lists_offset_t prev = LISTS_NIL, offset = list->head;
   unsigned long long steps = 0;
-  while (n) {
+  while (offset != LISTS_NIL) {
     steps++;
-    if (n->value == value) {
+    if (nodes[offset].value == value) {
       ai->hits++; ai->total_steps += steps;
-      n->freq++;
+      nodes[offset].freq++;
       /* move-to-front when learned frequency says it is hot, or the
        * walk was long enough that promotion pays off immediately */
-      if (prev && (n->freq >= 2 || steps > 8)) {
-        prev->next = n->next;
-        if (list->tail == n) list->tail = prev;
-        n->next = list->head;
-        list->head = n;
+      if (prev != LISTS_NIL && (nodes[offset].freq >= 2 || steps > 8)) {
+        nodes[prev].next = nodes[offset].next;
+        if (list->tail == offset) list->tail = prev;
+        nodes[offset].next = list->head;
+        list->head = offset;
       }
-      return n;
+      return &nodes[offset];
     }
-    prev = n; n = n->next;
+    prev = offset; offset = nodes[offset].next;
   }
   ai->total_steps += steps;
   return LISTS_NULLPTR;
@@ -33,15 +36,17 @@ bool lists_ai_predict_hot(const lists_ai_t *ai, const lists_t *list,
                           int value) {
   (void)ai;
   if (!list->size) return false;
+  const lists_node_t *nodes = list->arena->nodes;
   unsigned long long total_freq = 0;
-  lists_node_t *found = LISTS_NULLPTR;
-  for (lists_node_t *n = list->head; n; n = n->next) {
-    total_freq += n->freq;
-    if (n->value == value) found = n;
+  lists_offset_t found = LISTS_NIL;
+  for (lists_offset_t offset = list->head; offset != LISTS_NIL;
+       offset = nodes[offset].next) {
+    total_freq += nodes[offset].freq;
+    if (nodes[offset].value == value) found = offset;
   }
-  if (!found || !total_freq) return false;
+  if (found == LISTS_NIL || !total_freq) return false;
   double avg = (double)total_freq / (double)list->size;
-  return (double)found->freq > avg;
+  return (double)nodes[found].freq > avg;
 }
 lists_sort_kind_t lists_ai_choose_sort(const lists_t *list) {
   size_t n = list->size;
@@ -50,8 +55,11 @@ lists_sort_kind_t lists_ai_choose_sort(const lists_t *list) {
   size_t sampled = 0, descents = 0, runs = 1;
   int mn = 0, mx = 0, prev = 0;
   bool first = true;
-  for (lists_node_t *node = list->head; node && sampled < 4096;
-       node = node->next, sampled++) {
+  const lists_node_t *nodes = list->arena->nodes;
+  for (lists_offset_t offset = list->head;
+       offset != LISTS_NIL && sampled < 4096;
+       offset = nodes[offset].next, sampled++) {
+    const lists_node_t *node = &nodes[offset];
     if (first) { mn = mx = prev = node->value; first = false; continue; }
     if (node->value < prev) { descents++; runs++; }
     if (node->value < mn) mn = node->value;

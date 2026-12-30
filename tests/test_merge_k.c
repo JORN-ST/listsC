@@ -11,7 +11,7 @@ int main(void){
   assert(lists_merge_k(&out,arr,4));
   assert(lists_size(&out)==100);
   int expect=0;
-  for(lists_node_t*n=out.head;n;n=n->next) assert(n->value==expect++);
+  for(lists_node_t*n=lists_head(&out);n;n=lists_next(&out,n)) assert(n->value==expect++);
   lists_clear(&out);
   for(int i=0;i<4;i++) lists_clear(&in[i]);
   return 0;

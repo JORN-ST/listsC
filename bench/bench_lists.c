@@ -33,8 +33,9 @@ static int ucmp(unode_t *a, unode_t *b) {
   return (a->value > b->value) - (a->value < b->value);
 }
 static int check_sorted(lists_t *l) {
-  for (lists_node_t *n = l->head; n && n->next; n = n->next)
-    if (n->value > n->next->value) return 0;
+  for (lists_node_t *n = lists_head(l); n && lists_next(l, n);
+       n = lists_next(l, n))
+    if (n->value > lists_next(l, n)->value) return 0;
   return 1;
 }
 static void bench_sort(const char *name, int *data, size_t n, int kind) {

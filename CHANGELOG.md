@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.3.10] - 2026-12-30
+
+- feat: 32-bit arena offsets instead of pointers (next/head/tail are node indices, LISTS_NIL), 16-byte nodes in one contiguous growable arena; public function API unchanged, lists_head/lists_tail/lists_next/lists_node_at accessors added
+- build: adaptive AI always compiled in, LISTS_ENABLE_AI option removed
+
 ## [0.3.9] - 2026-12-30
 
 - docs: head-to-head results vs kernel list, Boost.Intrusive, folly IntrusiveList, EASTL list (1M, Linux and Windows, interleaved medians)

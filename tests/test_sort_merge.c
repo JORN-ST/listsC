@@ -9,7 +9,7 @@ int main(void){
   for(int i=0;i<50000;i++) assert(lists_push_back(&a,next_rand()));
   lists_sort_merge(&a);
   assert(lists_size(&a)==50000);
-  for(lists_node_t*n=a.head;n&&n->next;n=n->next) assert(n->value<=n->next->value);
+  for(lists_node_t*n=lists_head(&a);n&&lists_next(&a,n);n=lists_next(&a,n)) assert(n->value<=lists_next(&a,n)->value);
   lists_clear(&a);
   lists_t e; lists_init(&e); lists_sort_merge(&e); lists_clear(&e);
   return 0;

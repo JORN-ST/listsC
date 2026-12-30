@@ -1,7 +1,5 @@
 #include "lists.h"
-#if LISTS_ENABLE_AI
 #include "lists_ai.h"
-#endif
 #include "lists_skip.h"
 #include <stdio.h>
 int main(void) {
@@ -11,11 +9,7 @@ int main(void) {
   for (size_t i = 0; i < sizeof(values) / sizeof(values[0]); i++)
     if (!lists_push_back(&list, values[i])) return 1;
   printf("before: "); lists_print(&list, stdout);
-#if LISTS_ENABLE_AI
   lists_sort_kind_t kind = lists_ai_sort(&list);
-#else
-  int kind = 0; lists_sort_merge(&list);
-#endif
   printf("after adaptive sort (kind %d): ", (int)kind);
   lists_print(&list, stdout);
   lists_reverse(&list);

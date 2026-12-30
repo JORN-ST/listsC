@@ -8,11 +8,11 @@ int main(void){
   lists_t a; assert(lists_init_arena(&a,512));
   for(int i=0;i<20000;i++) assert(lists_push_back(&a,next_rand()));
   lists_sort_natural(&a);
-  for(lists_node_t*n=a.head;n&&n->next;n=n->next) assert(n->value<=n->next->value);
+  for(lists_node_t*n=lists_head(&a);n&&lists_next(&a,n);n=lists_next(&a,n)) assert(n->value<=lists_next(&a,n)->value);
   lists_clear(&a);
   lists_t d; lists_init(&d);
   for(int i=100;i>0;i--) assert(lists_push_back(&d,i));
   lists_sort_natural(&d);
-  assert(d.head->value==1 && d.tail->value==100);
+  assert(lists_head(&d)->value==1 && lists_tail(&d)->value==100);
   lists_clear(&d); return 0;
 }
