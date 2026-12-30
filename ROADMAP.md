@@ -1,6 +1,6 @@
 # Roadmap
 
-Current version: 0.2.10 (Testing).
+Current version: 0.2.15 (Testing).
 
 ## Done
 - [x] Arena allocator, cache-friendly nodes, SIMD arena scan

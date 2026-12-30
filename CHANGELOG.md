@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.15] - 2026-12-30
+
+- docs: refresh benchmark tables, native Windows GCC, C17 baseline (#4)
+
 ## [0.2.14] - 2026-12-30
 
 - feat: C17 _Static_assert, _Alignas, _Generic, atomics with test (#4)

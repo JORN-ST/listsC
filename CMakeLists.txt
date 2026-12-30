@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(lists VERSION 0.2.14 LANGUAGES C)
+project(lists VERSION 0.2.15 LANGUAGES C)
 # C17 is the baseline; C23 is optional where the compiler allows it:
 #   cmake -DLISTS_C_STANDARD=23
 set(LISTS_C_STANDARD 17 CACHE STRING "C standard: 17 (baseline) or 23 (optional)")

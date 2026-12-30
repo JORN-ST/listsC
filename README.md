@@ -4,12 +4,12 @@
 ![MSBuild](https://github.com/JORN-ST/listsC/actions/workflows/msbuild.yml/badge.svg)
 ![CodeQL](https://github.com/JORN-ST/listsC/actions/workflows/codeql.yml/badge.svg)
 ![C17](https://img.shields.io/badge/C-17%20baseline%20%2F%2023%20optional-blue)
-![Version](https://img.shields.io/badge/version-0.2.10-green)
+![Version](https://img.shields.io/badge/version-0.2.15-green)
 
 A fast singly linked list library in C: arena allocation, cache-friendly
 32-byte nodes, prefetching traversal, SIMD arena scan, advanced algorithms
 and an adaptive ("AI") layer. Static and shared libraries via CMake.
-Version 0.2.10 (Testing, below 1.0.0).
+Version 0.2.15 (Testing, below 1.0.0).
 
 ## Features
 
@@ -19,12 +19,12 @@ Version 0.2.10 (Testing, below 1.0.0).
   (`-DLISTS_C_STANDARD=23`) where the compiler allows it: `nullptr`,
   `bool` without `<stdbool.h>`, `[[nodiscard]]`, `typeof`, `constexpr`,
   `[[maybe_unused]]`.
-- Algorithms: bottom-up merge sort, natural Timsort-like run sort, LSD
-  radix sort, insertion sort, k-way heap merge, Floyd cycle detection,
-  in-place reverse, skip list search, SIMD (AVX2) arena membership scan.
 - C17 features: `_Static_assert`, `_Alignas(16)` nodes, `_Generic`
   type-generic push, `<stdatomic.h>` operation counter (MSVC:
   `/experimental:c11atomics`, set by CMake).
+- Algorithms: bottom-up merge sort, natural Timsort-like run sort, LSD
+  radix sort, insertion sort, k-way heap merge, Floyd cycle detection,
+  in-place reverse, skip list search, SIMD (AVX2) arena membership scan.
 - Adaptive layer: frequency-learned move-to-front access, hot-access
   prediction, data-distribution sort selection; optional ONNX Runtime
   backend (`-DLISTS_WITH_ONNX=ON`) with a lightweight C fallback model.
@@ -75,23 +75,23 @@ arena allocation, radix sort, SIMD arena scan and learned access.
 
 | Algorithm | gcc16-O2 | gcc16-O3 | gcc16-Ofast | gcc16-O3-native | gcc16-O3-native-lto | gcc16-O3-native-pgo | clang23-O3-native-lto | gcc16-O3-native-noprefetch |
 |---|---|---|---|---|---|---|---|---|
-| push_front_arena | 1.26 | 1.261 | 1.364 | 1.32 | 1.168 | 1.537 | 1.519 | 1.218 |
-| push_front_malloc | 1.858 | 1.997 | 1.744 | 1.999 | 1.685 | 1.864 | 2.319 | 1.696 |
-| utlist_prepend | 1.353 | 1.363 | 1.426 | 1.526 | 1.335 | 1.378 | 1.505 | 1.382 |
-| sort_merge | 19.743 | 24.662 | 16.416 | 20.176 | 17.168 | 19.043 | 25.733 | 17.903 |
-| sort_natural | 23.85 | 21.836 | 20.714 | 20.408 | 20.183 | 19.237 | 24.282 | 19.809 |
-| sort_radix | 5.695 | 4.263 | 4.572 | 5.181 | 4.206 | 4.309 | 5.145 | 5.364 |
-| sort_ai | 4.808 | 4.204 | 4.174 | 4.883 | 4.395 | 4.384 | 4.912 | 4.273 |
-| utlist_sort | 19.266 | 20.382 | 20.575 | 24.857 | 17.203 | 20.274 | 26.671 | 23.271 |
-| sort_merge_nearly_sorted | 6.625 | 4.965 | 4.563 | 5.378 | 4.348 | 5.508 | 6.507 | 4.29 |
-| sort_natural_nearly_sorted | 3.524 | 2.952 | 3.711 | 3.346 | 2.823 | 3.614 | 3.32 | 3.376 |
-| sort_ai_nearly_sorted | 3.046 | 3.184 | 3.111 | 3.109 | 3.203 | 3.157 | 3.114 | 2.942 |
-| reverse | 0.2 | 0.182 | 0.166 | 0.167 | 0.238 | 0.191 | 0.241 | 0.197 |
-| find_last | 0.203 | 0.216 | 0.192 | 0.186 | 0.236 | 0.18 | 0.222 | 0.174 |
-| arena_contains_simd | 0.076 | 0.057 | 0.061 | 0.02 | 0.029 | 0.026 | 0.027 | 0.023 |
-| skip_search_10k | 5.255 | 4.811 | 4.914 | 4.656 | 4.567 | 4.428 | 4.812 | 5.679 |
-| ai_access_skewed_100k | 1.957 | 1.876 | 1.972 | 2.12 | 1.76 | 1.775 | 1.496 | 2.014 |
-| classic_find_skewed_100k | 167.581 | 166.818 | 177.438 | 180.238 | 175.208 | 174.398 | 165.755 | 127.772 |
+| push_front_arena | 2.112 | 2.046 | 2.192 | 2.253 | 1.878 | 2.245 | 1.962 | 2.045 |
+| push_front_malloc | 3.012 | 3.005 | 3.364 | 3.369 | 3.14 | 3.005 | 2.839 | 3.147 |
+| utlist_prepend | 1.349 | 1.34 | 1.326 | 1.449 | 1.492 | 1.426 | 1.267 | 1.266 |
+| sort_merge | 18.859 | 19.147 | 19.003 | 21.655 | 21.218 | 20.69 | 18.378 | 21.92 |
+| sort_natural | 27.445 | 23.856 | 23.475 | 23.791 | 25.442 | 25.312 | 24.167 | 24.021 |
+| sort_radix | 4.36 | 5.284 | 4.917 | 4.739 | 5.881 | 6.191 | 5.915 | 6.197 |
+| sort_ai | 5.159 | 6.721 | 5.094 | 5.982 | 5.038 | 4.864 | 4.196 | 4.693 |
+| utlist_sort | 18.243 | 20.278 | 20.323 | 24.62 | 20.37 | 17.602 | 17.057 | 20.778 |
+| sort_merge_nearly_sorted | 6.126 | 5.471 | 6.501 | 6.008 | 6.617 | 5.422 | 6.354 | 6.078 |
+| sort_natural_nearly_sorted | 3.336 | 4.103 | 4.027 | 3.909 | 3.807 | 3.395 | 3.135 | 3.4 |
+| sort_ai_nearly_sorted | 3.538 | 3.139 | 4.057 | 4.082 | 3.674 | 3.778 | 3.374 | 3.284 |
+| reverse | 0.224 | 0.257 | 0.257 | 0.217 | 0.276 | 0.229 | 0.215 | 0.214 |
+| find_last | 0.226 | 0.217 | 0.229 | 0.226 | 0.231 | 0.231 | 0.193 | 0.18 |
+| arena_contains_simd | 0.056 | 0.07 | 0.057 | 0.029 | 0.028 | 0.024 | 0.021 | 0.023 |
+| skip_search_10k | 4.437 | 5.118 | 4.661 | 4.35 | 4.499 | 5.09 | 4.354 | 4.321 |
+| ai_access_skewed_100k | 1.862 | 1.773 | 1.906 | 1.973 | 1.697 | 2.044 | 1.28 | 2.016 |
+| classic_find_skewed_100k | 207.279 | 205.213 | 204.223 | 211.355 | 206.595 | 206.251 | 201.129 | 179.971 |
 
 Prefetch on/off: compare `gcc16-O3-native` with
 `gcc16-O3-native-noprefetch`. On this workload prefetch is within noise
@@ -99,30 +99,29 @@ for most algorithms; it helps some traversals and hurts none measurably.
 
 ### Windows, MSVC / GCC MinGW / Clang MinGW, best flags
 
-MSVC C17 `/O2 /arch:AVX2 /fp:fast /GL /LTCG`; GCC/Clang MinGW C23
-`-O3 -march=native -flto`. Note: the MinGW GCC installed on the Windows
-host is broken (cc1 exits silently, no output file), so the GCC binary
-was cross-built with MinGW GCC 13 and run on Windows.
+All three compilers in C17 mode. MSVC `/O2 /arch:AVX2 /fp:fast /GL
+/LTCG /experimental:c11atomics`; GCC MinGW 15.2 and Clang MinGW
+`-O3 -march=native -flto`, built natively on Windows.
 
 | Algorithm | msvc | gcc | clang |
 |---|---|---|---|
-| push_front_arena | 1.908 | 2.023 | 2.004 |
-| push_front_malloc | 5.614 | 7.554 | 7.068 |
-| utlist_prepend | 5.829 | 5.894 | 5.366 |
-| sort_merge | 22.988 | 23.449 | 22.546 |
-| sort_natural | 34.539 | 28.473 | 38.877 |
-| sort_radix | 5.941 | 5.191 | 6.688 |
-| sort_ai | 7.5 | 6.457 | 6.654 |
-| utlist_sort | 26.085 | 39.268 | 26.051 |
-| sort_merge_nearly_sorted | 6.927 | 6.614 | 7.481 |
-| sort_natural_nearly_sorted | 4.706 | 4.443 | 4.369 |
-| sort_ai_nearly_sorted | 5.127 | 4.334 | 4.008 |
-| reverse | 0.3 | 0.25 | 0.298 |
-| find_last | 0.215 | 0.207 | 0.287 |
-| arena_contains_simd | 0.089 | 0.029 | 0.03 |
-| skip_search_10k | 5.643 | 5.551 | 5.596 |
-| ai_access_skewed_100k | 2.02 | 2.374 | 2.233 |
-| classic_find_skewed_100k | 243.065 | 267.72 | 283.528 |
+| push_front_arena | 2.455 | 2.03 | 2.198 |
+| push_front_malloc | 5.783 | 7.094 | 5.988 |
+| utlist_prepend | 4.15 | 4.407 | 4.314 |
+| sort_merge | 28.606 | 25.361 | 25.118 |
+| sort_natural | 32.787 | 29.526 | 30.698 |
+| sort_radix | 7.291 | 8.844 | 8.789 |
+| sort_ai | 8.048 | 8.987 | 8.393 |
+| utlist_sort | 26.577 | 24.33 | 22.568 |
+| sort_merge_nearly_sorted | 7.713 | 7.336 | 8.824 |
+| sort_natural_nearly_sorted | 5.337 | 4.06 | 4.552 |
+| sort_ai_nearly_sorted | 4.855 | 4.66 | 4.254 |
+| reverse | 0.412 | 0.379 | 0.318 |
+| find_last | 0.262 | 0.296 | 0.26 |
+| arena_contains_simd | 0.079 | 0.041 | 0.029 |
+| skip_search_10k | 4.998 | 5.284 | 6.282 |
+| ai_access_skewed_100k | 1.614 | 2.073 | 1.84 |
+| classic_find_skewed_100k | 322.155 | 280.826 | 267.437 |
 
 ### Comparison with utlist
 

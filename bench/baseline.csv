@@ -1,3 +1,3 @@
-sort_merge,100000,60.528
-sort_radix,100000,15.543
-utlist_sort,100000,74.571
+sort_merge,100000,64.965
+sort_radix,100000,14.217
+utlist_sort,100000,73.860

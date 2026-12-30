@@ -1,6 +1,6 @@
 # Algorithms
 
-Version 0.2.10. All algorithms are tested per-algorithm in `tests/`
+Version 0.2.15. All algorithms are tested per-algorithm in `tests/`
 (19 CTest tests) and benchmarked in `bench/bench_lists.c` against
 utlist (vendored `bench/utlist.h`, BSD licence in the file).
 
@@ -63,6 +63,5 @@ Kept as an honest negative result.
 Deterministic LCG data, correctness verified after every sort,
 5 interleaved runs, medians reported. Linux: GCC 16 and Clang 23,
 -O2/-O3/-Ofast/-march=native/LTO/PGO and prefetch on/off. Windows:
-MSVC, GCC MinGW (cross-built; host MinGW GCC is broken) and Clang
-MinGW with best flags. WSL and Windows timings are noisy; small
+MSVC, GCC MinGW and Clang MinGW, all C17, best flags, built natively. WSL and Windows timings are noisy; small
 differences are ties.
