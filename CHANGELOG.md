@@ -2,6 +2,10 @@
 
 ## [0.2.0] - 2026-12-30
 
+- feat: example program, remove old main.c (#4)
+
+## [0.2.0] - 2026-12-30
+
 - feat: optional ONNX Runtime backend source (#4)
 
 ## [0.2.0] - 2026-12-30
