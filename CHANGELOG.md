@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.4] - 2026-12-30
+
+- ci: fix MSBuild workflow via CMake Visual Studio generator, MSVC C17 (#4)
+
 ## [0.2.3] - 2026-12-30
 
 - ci: GCC/Clang C23/C17 matrix, sanitizers, valgrind, CodeQL, Doxygen, benchmark (#4)
