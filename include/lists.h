@@ -12,6 +12,9 @@
 #define LISTS_H
 #include <stddef.h>
 #include <stdio.h>
+#ifndef __cplusplus
+#include <stdatomic.h>
+#endif
 #if !defined(__STDC_VERSION__) || __STDC_VERSION__ < 202311L
 #include <stdbool.h>
 #define LISTS_NULLPTR NULL
@@ -40,15 +43,27 @@ static constexpr size_t lists_abi_version = 1;
 #else
 enum { lists_abi_version = 1 };
 #endif
-/** @brief One list node. 24 bytes: value, access frequency, arena slot. */
+#ifdef __cplusplus
+#define LISTS_ALIGNAS(x) alignas(x)
+#define LISTS_ALIGNOF(x) alignof(x)
+typedef size_t lists_atomic_size_t;
+#else
+#define LISTS_ALIGNAS(x) _Alignas(x)
+#define LISTS_ALIGNOF(x) _Alignof(x)
+/** @brief Atomic counter type (C11/C17 <stdatomic.h>). */
+typedef _Atomic size_t lists_atomic_size_t;
+#endif
+/** @brief One list node. 32 bytes, 16-byte aligned (_Alignas, C11/C17):
+ *  value, access frequency, arena slot. */
 typedef struct lists_node {
-  int value;                 /**< Stored value. */
+  LISTS_ALIGNAS(16) int value;                 /**< Stored value. */
   unsigned freq;             /**< Adaptive access counter (AI layer). */
   int arena_index;           /**< Slot inside arena chunk, -1 if malloc'd. */
   int reserved;              /**< Padding / future use. */
   struct lists_node *next;   /**< Next node or null. */
 } lists_node_t;
 _Static_assert(sizeof(lists_node_t) <= 32, "node must stay cache friendly");
+_Static_assert(LISTS_ALIGNOF(lists_node_t) == 16, "node must stay 16-byte aligned");
 typedef struct lists_arena lists_arena_t; /**< Opaque arena allocator. */
 /** @brief List handle. Zero-initialise or call lists_init(). */
 typedef struct lists {
@@ -56,6 +71,7 @@ typedef struct lists {
   lists_node_t *tail;  /**< Last node, kept for O(1) push_back. */
   size_t size;         /**< Number of nodes. */
   lists_arena_t *arena;/**< Optional arena, null for malloc nodes. */
+  lists_atomic_size_t op_count; /**< Atomic mutating-operation counter. */
 } lists_t;
 
 /** @brief Initialise an empty malloc-backed list. O(1). */
@@ -70,11 +86,26 @@ void lists_clear(lists_t *list);
 LISTS_NODISCARD size_t lists_size(const lists_t *list);
 /** @brief True when empty. O(1). */
 LISTS_NODISCARD bool lists_empty(const lists_t *list);
+/** @brief Mutating operations so far, read atomically (C17 atomics). */
+LISTS_NODISCARD size_t lists_op_count(const lists_t *list);
 
 
 /** @brief Prepend value. O(1). @return false on allocation failure. */
 LISTS_NODISCARD bool lists_push_front(lists_t *list, int value);
 
+
+/** @brief Prepend a long value (cast to int). O(1). */
+LISTS_NODISCARD bool lists_push_front_long(lists_t *list, long value);
+/** @brief Prepend an unsigned value (cast to int). O(1). */
+LISTS_NODISCARD bool lists_push_front_unsigned(lists_t *list, unsigned value);
+#ifndef __cplusplus
+/** @brief Type-generic prepend via C11/C17 _Generic: dispatches int,
+ *  long and unsigned int to the matching push_front function. */
+#define lists_push_front_generic(list, value)                                  \
+  _Generic((value), int: lists_push_front, long: lists_push_front_long,        \
+           unsigned int: lists_push_front_unsigned,                            \
+           default: lists_push_front)((list), (value))
+#endif
 
 /** @brief Append value using the tail pointer. O(1). */
 LISTS_NODISCARD bool lists_push_back(lists_t *list, int value);

@@ -98,7 +98,12 @@ LISTS_MAYBE_UNUSED static void node_free(lists_t *list, lists_node_t *node) {
 void lists_init(lists_t *list) {
   list->head = list->tail = LISTS_NULLPTR; list->size = 0;
   list->arena = LISTS_NULLPTR;
+  atomic_init(&list->op_count, 0);
 }
+size_t lists_op_count(const lists_t *list) {
+  return atomic_load((lists_atomic_size_t *)&list->op_count);
+}
+static void count_op(lists_t *list) { atomic_fetch_add(&list->op_count, 1); }
 bool lists_init_arena(lists_t *list, size_t chunk_nodes) {
   lists_init(list);
   list->arena = (lists_arena_t *)calloc(1, sizeof(lists_arena_t));
@@ -115,7 +120,9 @@ void lists_clear(lists_t *list) {
     lists_node_t *n = list->head;
     while (n) { lists_node_t *next = n->next; free(n); n = next; }
   }
-  lists_init(list);
+  list->head = list->tail = LISTS_NULLPTR; list->size = 0;
+  list->arena = LISTS_NULLPTR;
+  atomic_store(&list->op_count, 0);
 }
 size_t lists_size(const lists_t *list) { return list->size; }
 bool lists_empty(const lists_t *list) { return list->size == 0; }
@@ -127,15 +134,23 @@ bool lists_push_front(lists_t *list, int value) {
   n->next = list->head; list->head = n;
   if (!list->tail) list->tail = n;
   list->size++;
+  count_op(list);
   return true;
 }
 
 
+bool lists_push_front_long(lists_t *list, long value) {
+  return lists_push_front(list, (int)value);
+}
+bool lists_push_front_unsigned(lists_t *list, unsigned value) {
+  return lists_push_front(list, (int)value);
+}
 bool lists_push_back(lists_t *list, int value) {
   lists_node_t *n = node_new(list, value);
   if (!n) return false;
   if (list->tail) list->tail->next = n; else list->head = n;
   list->tail = n; list->size++;
+  count_op(list);
   return true;
 }
 
@@ -148,6 +163,7 @@ bool lists_pop_front(lists_t *list, int *out) {
   if (!list->head) list->tail = LISTS_NULLPTR;
   list->size--;
   node_free(list, n);
+  count_op(list);
   return true;
 }
 
@@ -161,6 +177,7 @@ bool lists_remove(lists_t *list, int value) {
       if (list->tail == n) list->tail = prev;
       list->size--;
       node_free(list, n);
+      count_op(list);
       return true;
     }
     prev = n; n = n->next;

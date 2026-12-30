@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(lists VERSION 0.2.13 LANGUAGES C)
+project(lists VERSION 0.2.14 LANGUAGES C)
 # C17 is the baseline; C23 is optional where the compiler allows it:
 #   cmake -DLISTS_C_STANDARD=23
 set(LISTS_C_STANDARD 17 CACHE STRING "C standard: 17 (baseline) or 23 (optional)")
@@ -18,6 +18,8 @@ foreach(tgt lists_static lists_shared)
   target_include_directories(${tgt} PUBLIC include)
   set_target_properties(${tgt} PROPERTIES OUTPUT_NAME lists)
   if(MSVC)
+    # MSVC needs the experimental flag for C11/C17 <stdatomic.h>
+    target_compile_options(${tgt} PUBLIC /experimental:c11atomics)
     target_compile_options(${tgt} PRIVATE /W4 /WX)
   else()
     target_compile_options(${tgt} PRIVATE -Wall -Wextra -Werror)
@@ -68,6 +70,7 @@ endfunction()
   add_lists_test(test_arena_contains)
   add_lists_test(test_skip)
   add_lists_test(test_ai)
+  add_lists_test(test_c17)
 add_executable(lists_example examples/main.c)
 target_link_libraries(lists_example PRIVATE lists_static)
 if(LISTS_BUILD_BENCH)

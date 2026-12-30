@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.14] - 2026-12-30
+
+- feat: C17 _Static_assert, _Alignas, _Generic, atomics with test (#4)
+
 ## [0.2.13] - 2026-12-30
 
 - build: C17 baseline, C23 optional (#4)

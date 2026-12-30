@@ -1,11 +1,11 @@
 # Algorithms
 
 Version 0.2.10. All algorithms are tested per-algorithm in `tests/`
-(18 CTest tests) and benchmarked in `bench/bench_lists.c` against
+(19 CTest tests) and benchmarked in `bench/bench_lists.c` against
 utlist (vendored `bench/utlist.h`, BSD licence in the file).
 
 ## Arena allocation and cache layout
-Nodes are 24 bytes. Arena chunks hold nodes, a parallel `int values[]`
+Nodes are 32 bytes, 16-byte aligned (_Alignas). Arena chunks hold nodes, a parallel `int values[]`
 array and a validity bitmap in one allocation. Sequential push is
 cache friendly, bulk free is O(chunks), removed slots go to a free list
 and are marked invalid so the SIMD scan stays correct.

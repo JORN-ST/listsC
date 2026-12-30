@@ -7,7 +7,7 @@
 ![Version](https://img.shields.io/badge/version-0.2.10-green)
 
 A fast singly linked list library in C: arena allocation, cache-friendly
-24-byte nodes, prefetching traversal, SIMD arena scan, advanced algorithms
+32-byte nodes, prefetching traversal, SIMD arena scan, advanced algorithms
 and an adaptive ("AI") layer. Static and shared libraries via CMake.
 Version 0.2.10 (Testing, below 1.0.0).
 
@@ -22,6 +22,9 @@ Version 0.2.10 (Testing, below 1.0.0).
 - Algorithms: bottom-up merge sort, natural Timsort-like run sort, LSD
   radix sort, insertion sort, k-way heap merge, Floyd cycle detection,
   in-place reverse, skip list search, SIMD (AVX2) arena membership scan.
+- C17 features: `_Static_assert`, `_Alignas(16)` nodes, `_Generic`
+  type-generic push, `<stdatomic.h>` operation counter (MSVC:
+  `/experimental:c11atomics`, set by CMake).
 - Adaptive layer: frequency-learned move-to-front access, hot-access
   prediction, data-distribution sort selection; optional ONNX Runtime
   backend (`-DLISTS_WITH_ONNX=ON`) with a lightweight C fallback model.
