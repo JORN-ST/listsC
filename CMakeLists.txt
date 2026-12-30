@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(lists VERSION 0.3.3 LANGUAGES C CXX)
+project(lists VERSION 0.3.4 LANGUAGES C CXX)
 # C17 is the baseline; C23 is optional where the compiler allows it:
 #   cmake -DLISTS_C_STANDARD=23
 set(LISTS_C_STANDARD 17 CACHE STRING "C standard: 17 (baseline) or 23 (optional)")
@@ -16,6 +16,7 @@ option(LISTS_ENABLE_THREADS "Parallel merge sort thread pool" ON)
 option(LISTS_ENABLE_AI "Adaptive AI access and sort selection" ON)
 option(LISTS_ONE_THREAD_PER_CORE "Cap threads at physical cores (not SMT)" ON)
 option(LISTS_ENABLE_SSE2_ASM "Hand-written SSE2 x86-64 arena scan assembly" ON)
+option(LISTS_ENABLE_AVX512_ASM "Optional AVX-512 assembly arena scan (off by default)" OFF)
 option(LISTS_BENCH_GLIB "Compare against GLib GSList in bench_compare" ON)
 set(LISTS_SOURCES src/lists.c src/skip.c)
 set(LISTS_HAVE_SSE2_ASM OFF)
@@ -46,7 +47,8 @@ foreach(tgt lists_static lists_shared)
     LISTS_ENABLE_THREADS=$<BOOL:${LISTS_ENABLE_THREADS}>
     LISTS_ENABLE_AI=$<BOOL:${LISTS_ENABLE_AI}>
     LISTS_ONE_THREAD_PER_CORE=$<BOOL:${LISTS_ONE_THREAD_PER_CORE}>
-    $<$<BOOL:${LISTS_HAVE_SSE2_ASM}>:LISTS_HAVE_SSE2_ASM=1>)
+    $<$<BOOL:${LISTS_HAVE_SSE2_ASM}>:LISTS_HAVE_SSE2_ASM=1>
+    $<$<AND:$<BOOL:${LISTS_HAVE_SSE2_ASM}>,$<BOOL:${LISTS_ENABLE_AVX512_ASM}>>:LISTS_HAVE_AVX512_ASM=1>)
 endforeach()
 foreach(tgt lists_static lists_shared)
   target_include_directories(${tgt} PUBLIC include)

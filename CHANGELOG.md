@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.3.4] - 2026-12-30
+
+- feat: CPUID SIMD detection (SSE2/AVX2 + OSXSAVE/XCR0) and assembly dispatch; AVX2 asm arena scan kernel
+
 ## [0.3.3] - 2026-12-30
 
 - bench: head-to-head vs GLib GSList, utlist, std::list (bench_compare, interleaved medians)

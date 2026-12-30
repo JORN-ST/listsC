@@ -156,13 +156,21 @@ static void run_arena_scan(const std::vector<int> &data, int round) {
   emit("listsC_arena", "scan_c", n, round, now_ms() - t0);
   t0 = now_ms();
   volatile int found = lists_arena_contains(&l, absent) ? 1 : 0;
-  emit("listsC_arena",
+  emit("listsC_arena", "scan_dispatch", n, round, now_ms() - t0);
 #ifdef LISTS_HAVE_SSE2_ASM
-       "scan_sse2_asm",
-#else
-       "scan_default",
+  static std::vector<int> flat;
+  if (flat.size() != n) flat = data;
+  t0 = now_ms();
+  volatile int found_sse2 = lists_arena_scan_sse2(flat.data(), n, absent) >= 0;
+  emit("listsC_arena", "scan_sse2_asm", n, round, now_ms() - t0);
+  if (lists_simd_level() == LISTS_SIMD_AVX2) {
+    t0 = now_ms();
+    volatile int found_avx2 = lists_arena_scan_avx2(flat.data(), n, absent) >= 0;
+    emit("listsC_arena", "scan_avx2_asm", n, round, now_ms() - t0);
+    if (found_avx2) std::exit(2);
+  }
+  if (found_sse2) std::exit(2);
 #endif
-       n, round, now_ms() - t0);
   if (found_c || found) std::exit(2);
   lists_clear(&l);
 }

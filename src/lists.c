@@ -2,6 +2,9 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+#if defined(LISTS_HAVE_SSE2_ASM) && (defined(__x86_64__) || defined(_M_X64))
+#include <cpuid.h>
+#endif
 #if defined(__AVX2__) && (defined(__GNUC__) || defined(__clang__))
 #include <immintrin.h>
 #define LISTS_HAVE_AVX2 1
@@ -413,6 +416,39 @@ bool lists_merge_k(lists_t *dst, lists_t *lists[], size_t k) {
 }
 
 
+
+lists_simd_t lists_simd_level(void) {
+#if defined(LISTS_HAVE_SSE2_ASM) && (defined(__x86_64__) || defined(_M_X64))
+  static _Atomic int cached = -1;
+  int level = atomic_load_explicit(&cached, memory_order_relaxed);
+  if (level >= 0) return (lists_simd_t)level;
+  level = LISTS_SIMD_NONE;
+  unsigned eax, ebx, ecx, edx;
+  if (__get_cpuid(1, &eax, &ebx, &ecx, &edx)) {
+    if (edx & bit_SSE2) level = LISTS_SIMD_SSE2;
+    /* AVX2 needs OSXSAVE + XCR0[2:1] (xmm+ymm state) + leaf 7 EBX.5 */
+    if ((ecx & bit_OSXSAVE) && (ecx & bit_AVX)) {
+      unsigned xcr0_lo, xcr0_hi;
+      __asm__ volatile("xgetbv" : "=a"(xcr0_lo), "=d"(xcr0_hi) : "c"(0));
+      if ((xcr0_lo & 0x6) == 0x6 &&
+          __get_cpuid_count(7, 0, &eax, &ebx, &ecx, &edx) &&
+          (ebx & bit_AVX2)) {
+        level = LISTS_SIMD_AVX2;
+#ifdef LISTS_HAVE_AVX512_ASM
+        /* AVX-512F + opmask/ZMM XCR0 state (bits 5,6,7) */
+        if ((ebx & bit_AVX512F) && (xcr0_lo & 0xe6) == 0xe6)
+          level = LISTS_SIMD_AVX512;
+#endif
+      }
+    }
+  }
+  atomic_store_explicit(&cached, level, memory_order_relaxed);
+  return (lists_simd_t)level;
+#else
+  return LISTS_SIMD_NONE;
+#endif
+}
+
 bool lists_arena_contains_scalar(const lists_t *list, int value) {
   if (!list->arena) return false;
   for (lists_chunk_t *c = list->arena->chunks; c; c = c->next)
@@ -427,7 +463,16 @@ bool lists_arena_contains(const lists_t *list, int value) {
   for (lists_chunk_t *c = list->arena->chunks; c; c = c->next) {
     size_t i = 0;
     while (i < c->used) {
-      long hit = lists_arena_scan_sse2(c->values + i, c->used - i, value);
+      lists_simd_t simd = lists_simd_level();
+      long hit =
+#ifdef LISTS_HAVE_AVX512_ASM
+          simd == LISTS_SIMD_AVX512
+              ? lists_arena_scan_avx512(c->values + i, c->used - i, value)
+              :
+#endif
+          simd == LISTS_SIMD_AVX2
+              ? lists_arena_scan_avx2(c->values + i, c->used - i, value)
+              : lists_arena_scan_sse2(c->values + i, c->used - i, value);
       if (hit < 0) break;
       i += (size_t)hit;
       if (c->valid[i]) return true;

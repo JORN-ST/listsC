@@ -186,7 +186,26 @@ LISTS_NODISCARD bool lists_arena_contains_scalar(const lists_t *list,
  *  the first element equal to @p needle in @p values[0..n), or -1.
  *  16 ints/iteration, prefetchnta ahead, no out-of-bounds reads. */
 long lists_arena_scan_sse2(const int *values, size_t n, int needle);
+/** @brief AVX2 assembly scan kernel, same contract as the SSE2 kernel.
+ *  Call only when lists_simd_level() reports LISTS_SIMD_AVX2. */
+long lists_arena_scan_avx2(const int *values, size_t n, int needle);
+#ifdef LISTS_HAVE_AVX512_ASM
+/** @brief Optional AVX-512 assembly scan kernel (LISTS_ENABLE_AVX512_ASM,
+ *  off by default), same contract. Call only at LISTS_SIMD_AVX512. */
+long lists_arena_scan_avx512(const int *values, size_t n, int needle);
 #endif
+#endif
+/** @brief Runtime SIMD level detected via CPUID (+OSXSAVE/XCR0 for AVX2). */
+typedef enum {
+  LISTS_SIMD_NONE = 0, /**< No usable SIMD: scalar C path. */
+  LISTS_SIMD_SSE2 = 1, /**< SSE2 assembly kernel dispatched. */
+  LISTS_SIMD_AVX2 = 2, /**< AVX2 assembly kernel dispatched. */
+  LISTS_SIMD_AVX512 = 3 /**< Optional AVX-512 assembly kernel dispatched. */
+} lists_simd_t;
+/** @brief Detect (once, cached) and return the SIMD dispatch level.
+ *  When SIMD is detected the arena scan uses the assembly kernels
+ *  instead of native C. */
+lists_simd_t lists_simd_level(void);
 
 #ifdef __cplusplus
 }

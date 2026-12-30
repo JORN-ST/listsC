@@ -25,6 +25,11 @@ int main(void){
       assert(lists_arena_scan_sse2(buf, n, buf[n - 1]) == (long)n - 1);
     }
   }
+  if (lists_simd_level() == LISTS_SIMD_AVX2)
+    for (size_t n = 0; n <= 64; n++) {
+      assert(lists_arena_scan_avx2(buf, n, -1) == -1);
+      if (n) assert(lists_arena_scan_avx2(buf, n, buf[n - 1]) == (long)n - 1);
+    }
 #endif
   lists_clear(&a); lists_clear(&m); return 0;
 }
