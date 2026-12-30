@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.11] - 2026-12-30
+
+- ci: default Visual Studio generator on windows-latest, CodeQL contents permission (#3, #4)
+
 ## [0.2.10] - 2026-12-30
 
 - docs: README badges, complexity and benchmark tables, ALGORITHMS, ROADMAP (#4)

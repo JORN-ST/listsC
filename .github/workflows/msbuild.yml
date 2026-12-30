@@ -6,7 +6,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Configure with CMake (Visual Studio / MSVC, C17 fallback)
-        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DLISTS_C_STANDARD=17 -DLISTS_BUILD_BENCH=ON
+        run: cmake -S . -B build -A x64 -DLISTS_C_STANDARD=17 -DLISTS_BUILD_BENCH=ON
       - name: Build with MSBuild
         run: cmake --build build --config Release -j
       - name: Test
