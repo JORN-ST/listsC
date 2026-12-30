@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.3] - 2026-12-30
+
+- ci: GCC/Clang C23/C17 matrix, sanitizers, valgrind, CodeQL, Doxygen, benchmark (#4)
+
 ## [0.2.2] - 2026-12-30
 
 - docs: Doxygen configuration and API comments (#4)

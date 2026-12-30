@@ -1,0 +1,61 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [gcc, clang]
+        std: [23, 17]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test
+        run: |
+          cmake -S . -B build -DCMAKE_C_COMPILER=${{ matrix.compiler }} -DLISTS_C_STANDARD=${{ matrix.std }} -DCMAKE_BUILD_TYPE=Release -DLISTS_BUILD_BENCH=ON
+          cmake --build build -j
+          ctest --test-dir build --output-on-failure
+          ./build/lists_example
+  sanitizers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: ASan + UBSan
+        run: |
+          cmake -S . -B build -DCMAKE_C_COMPILER=clang -DCMAKE_C_FLAGS="-fsanitize=address,undefined -fno-sanitize-recover=all" -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
+          cmake --build build -j
+          ctest --test-dir build --output-on-failure
+  valgrind:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y valgrind
+      - name: Valgrind
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
+          cmake --build build -j
+          for t in build/test_*; do valgrind --error-exitcode=1 --leak-check=full "$t"; done
+  doxygen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y doxygen
+      - run: doxygen Doxyfile
+      - uses: actions/upload-artifact@v4
+        with:
+          name: doxygen-html
+          path: docs/doxygen/html
+  benchmark:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Benchmark regression smoke
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DLISTS_BUILD_BENCH=ON -DCMAKE_C_FLAGS="-O3 -march=native"
+          cmake --build build -j
+          ./build/bench_lists 100000 | tee bench-results.csv
+          python3 bench/check_regression.py bench-results.csv bench/baseline.csv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-results
+          path: bench-results.csv
