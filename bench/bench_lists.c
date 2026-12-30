@@ -158,8 +158,7 @@ int main(int argc, char **argv) {
       lists_node_t *f = lists_find(&l, v);
       checksum += f ? f->value : -1;
     }
-    fprintf(stderr, "classic checksum %lld
-", checksum);
+    fprintf(stderr, "classic checksum %lld\n", checksum);
     printf("classic_find_skewed_100k,%zu,%.3f\n", n, now_ms() - t0);
     lists_clear(&l);
   }
