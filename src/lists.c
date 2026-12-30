@@ -168,3 +168,12 @@ bool lists_remove(lists_t *list, int value) {
   return false;
 }
 
+
+lists_node_t *lists_find(lists_t *list, int value) {
+  for (lists_node_t *n = list->head; n; n = n->next) {
+    LISTS_PREFETCH(n->next);
+    if (n->value == value) return n;
+  }
+  return LISTS_NULLPTR;
+}
+

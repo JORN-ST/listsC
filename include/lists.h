@@ -87,6 +87,10 @@ LISTS_NODISCARD bool lists_pop_front(lists_t *list, int *out);
 /** @brief Remove first node equal to value. O(n). @return true if removed. */
 LISTS_NODISCARD bool lists_remove(lists_t *list, int value);
 
+
+/** @brief Find first node equal to value, null when absent. O(n), prefetched. */
+LISTS_NODISCARD lists_node_t *lists_find(lists_t *list, int value);
+
 #ifdef __cplusplus
 }
 #endif
