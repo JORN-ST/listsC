@@ -112,6 +112,12 @@ LISTS_NODISCARD bool lists_merge(lists_t *dst, lists_t *src);
 /** @brief Bottom-up merge sort: O(n log n) time, O(1) extra memory, stable. */
 void lists_sort_merge(lists_t *list);
 
+
+/** @brief Natural (Timsort-like) sort: detects ascending/descending runs,
+ *  reverses descending runs, merges run pairs. O(n) on sorted data,
+ *  O(n log n) worst case, O(1) extra memory, stable for ascending runs. */
+void lists_sort_natural(lists_t *list);
+
 #ifdef __cplusplus
 }
 #endif

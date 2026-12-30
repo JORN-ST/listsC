@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.1.12] - 2026-12-30
+
+- feat: natural Timsort-like run sort with test (#4)
+
 ## [0.1.11] - 2026-12-30
 
 - feat: bottom-up merge sort O(1) memory with test (#4)

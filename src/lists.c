@@ -268,3 +268,43 @@ void lists_sort_merge(lists_t *list) {
   }
 }
 
+
+LISTS_MAYBE_UNUSED static lists_node_t *detect_run(lists_node_t *head, lists_node_t **rest) {
+  if (!head || !head->next) { *rest = LISTS_NULLPTR; return head; }
+  bool descending = head->next->value < head->value;
+  lists_node_t *n = head->next;
+  while (n->next && (descending ? n->next->value < n->value
+                                : n->next->value >= n->value))
+    n = n->next;
+  *rest = n->next; n->next = LISTS_NULLPTR;
+  if (descending) { /* reverse run in place */
+    lists_node_t *prev = LISTS_NULLPTR, *cur = head;
+    while (cur) { lists_node_t *nx = cur->next; cur->next = prev; prev = cur; cur = nx; }
+    return prev;
+  }
+  return head;
+}
+void lists_sort_natural(lists_t *list) {
+  if (list->size < 2) return;
+  for (;;) {
+    lists_node_t *rest = list->head, *out_head = LISTS_NULLPTR;
+    lists_node_t *out_tail = LISTS_NULLPTR;
+    size_t merges = 0;
+    while (rest) {
+      lists_node_t *r1, *next;
+      lists_node_t *a = detect_run(rest, &r1);
+      lists_node_t *b = r1 ? detect_run(r1, &next) : LISTS_NULLPTR;
+      if (!r1) next = LISTS_NULLPTR;
+      lists_node_t *mtail;
+      lists_node_t *merged = b ? merge_chains(a, b, &mtail) : a;
+      if (!b) { mtail = merged; while (mtail->next) mtail = mtail->next; }
+      else merges++;
+      if (out_tail) out_tail->next = merged; else out_head = merged;
+      out_tail = mtail;
+      rest = next;
+    }
+    list->head = out_head; list->tail = out_tail;
+    if (merges == 0) break;
+  }
+}
+
