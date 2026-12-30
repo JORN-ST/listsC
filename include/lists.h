@@ -95,6 +95,10 @@ LISTS_NODISCARD lists_node_t *lists_find(lists_t *list, int value);
 /** @brief Print values to stream as "1 2 3\n". O(n). */
 void lists_print(const lists_t *list, FILE *stream);
 
+
+/** @brief Reverse in place. O(n) time, O(1) memory. */
+void lists_reverse(lists_t *list);
+
 #ifdef __cplusplus
 }
 #endif

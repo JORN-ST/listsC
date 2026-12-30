@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.1.8] - 2026-12-30
+
+- feat: in-place reverse with test (#4)
+
 ## [0.1.7] - 2026-12-30
 
 - feat: print with test (#4)

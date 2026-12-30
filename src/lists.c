@@ -187,3 +187,15 @@ void lists_print(const lists_t *list, FILE *stream) {
   fputc('\n', stream);
 }
 
+
+void lists_reverse(lists_t *list) {
+  lists_node_t *prev = LISTS_NULLPTR, *n = list->head;
+  list->tail = list->head;
+  while (n) {
+    LISTS_TYPEOF(n) next = n->next;
+    LISTS_PREFETCH(next);
+    n->next = prev; prev = n; n = next;
+  }
+  list->head = prev;
+}
+
