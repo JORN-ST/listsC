@@ -91,6 +91,10 @@ LISTS_NODISCARD bool lists_remove(lists_t *list, int value);
 /** @brief Find first node equal to value, null when absent. O(n), prefetched. */
 LISTS_NODISCARD lists_node_t *lists_find(lists_t *list, int value);
 
+
+/** @brief Print values to stream as "1 2 3\n". O(n). */
+void lists_print(const lists_t *list, FILE *stream);
+
 #ifdef __cplusplus
 }
 #endif

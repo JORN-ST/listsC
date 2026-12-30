@@ -177,3 +177,13 @@ lists_node_t *lists_find(lists_t *list, int value) {
   return LISTS_NULLPTR;
 }
 
+
+void lists_print(const lists_t *list, FILE *stream) {
+  bool first = true;
+  for (lists_node_t *n = list->head; n; n = n->next) {
+    fprintf(stream, first ? "%d" : " %d", n->value);
+    first = false;
+  }
+  fputc('\n', stream);
+}
+
