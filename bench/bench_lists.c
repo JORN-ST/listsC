@@ -152,11 +152,14 @@ int main(int argc, char **argv) {
     lists_init(&l);
     for (int i = 0; i < 1000; i++) if (!lists_push_back(&l, i)) return 1;
     t0 = now_ms();
+    long long checksum = 0;
     for (int i = 0; i < 100000; i++) {
       int v = (i % 10 < 9) ? 999 : (i % 1000);
-      volatile lists_node_t *f = lists_find(&l, v);
-      (void)f;
+      lists_node_t *f = lists_find(&l, v);
+      checksum += f ? f->value : -1;
     }
+    fprintf(stderr, "classic checksum %lld
+", checksum);
     printf("classic_find_skewed_100k,%zu,%.3f\n", n, now_ms() - t0);
     lists_clear(&l);
   }

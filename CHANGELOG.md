@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.9] - 2026-12-30
+
+- feat: OpenCL GPU search benchmark, small buffers; fix classic-find checksum (#4)
+
 ## [0.2.8] - 2026-12-30
 
 - fix: portable benchmark timer (QueryPerformanceCounter on Windows), MSVC warnings (#4)
