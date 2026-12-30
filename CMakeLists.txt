@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(lists VERSION 0.3.4 LANGUAGES C CXX)
+project(lists VERSION 0.3.5 LANGUAGES C CXX)
 # C17 is the baseline; C23 is optional where the compiler allows it:
 #   cmake -DLISTS_C_STANDARD=23
 set(LISTS_C_STANDARD 17 CACHE STRING "C standard: 17 (baseline) or 23 (optional)")
@@ -53,6 +53,10 @@ endforeach()
 foreach(tgt lists_static lists_shared)
   target_include_directories(${tgt} PUBLIC include)
   set_target_properties(${tgt} PROPERTIES OUTPUT_NAME lists)
+  if(WIN32 AND tgt STREQUAL "lists_shared")
+    # avoid lists.lib collision: static archive vs DLL import library
+    set_target_properties(${tgt} PROPERTIES ARCHIVE_OUTPUT_NAME lists_dll)
+  endif()
   if(MSVC)
     # MSVC needs the experimental flag for C11/C17 <stdatomic.h>
     target_compile_options(${tgt} PUBLIC /experimental:c11atomics)
