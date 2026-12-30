@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.1.11] - 2026-12-30
+
+- feat: bottom-up merge sort O(1) memory with test (#4)
+
 ## [0.1.10] - 2026-12-30
 
 - feat: O(1) merge/concat with test (#4)

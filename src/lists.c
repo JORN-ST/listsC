@@ -247,3 +247,24 @@ LISTS_MAYBE_UNUSED static lists_node_t *split_run(lists_node_t *head, size_t wid
   return head;
 }
 
+
+void lists_sort_merge(lists_t *list) {
+  if (list->size < 2) return;
+  for (size_t width = 1; width < list->size; width *= 2) {
+    lists_node_t *rest = list->head, *out_head = LISTS_NULLPTR;
+    lists_node_t *out_tail = LISTS_NULLPTR;
+    while (rest) {
+      lists_node_t *r1, *r2, *next;
+      lists_node_t *a = split_run(rest, width, &r1);
+      lists_node_t *b = split_run(r1, width, &next);
+      lists_node_t *mtail;
+      lists_node_t *merged = merge_chains(a, b, &mtail);
+      (void)r2;
+      if (out_tail) out_tail->next = merged; else out_head = merged;
+      out_tail = mtail;
+      rest = next;
+    }
+    list->head = out_head; list->tail = out_tail;
+  }
+}
+

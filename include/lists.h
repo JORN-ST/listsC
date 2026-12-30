@@ -108,6 +108,10 @@ LISTS_NODISCARD bool lists_has_cycle(const lists_t *list);
  *  Both lists must use the same allocator (both malloc or same arena). */
 LISTS_NODISCARD bool lists_merge(lists_t *dst, lists_t *src);
 
+
+/** @brief Bottom-up merge sort: O(n log n) time, O(1) extra memory, stable. */
+void lists_sort_merge(lists_t *list);
+
 #ifdef __cplusplus
 }
 #endif
