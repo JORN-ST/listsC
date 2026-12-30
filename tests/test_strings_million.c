@@ -5,8 +5,7 @@
 #include <string.h>
 #include <time.h>
 typedef struct snode{ char *s; struct snode *next; } snode_t;
-static double now_ms(void){ struct timespec ts; timespec_get(&ts,TIME_UTC);
-  return ts.tv_sec*1000.0+ts.tv_nsec/1e6; }
+static double now_ms(void){ return (double)clock()*1000.0/CLOCKS_PER_SEC; }
 static snode_t *merge2(snode_t *a,snode_t *b){ snode_t d={0}; snode_t *t=&d;
   while(a&&b){ if(strcmp(a->s,b->s)<=0){t->next=a;a=a->next;}else{t->next=b;b=b->next;} t=t->next; }
   t->next=a?a:b; return d.next; }

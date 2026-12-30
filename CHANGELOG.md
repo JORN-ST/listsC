@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.3.1] - 2026-12-30
+
+- bench: physical vs logical threads, AI on/off size, Windows three compilers million strings
+- fix: portable clock() timing in string benchmark (MinGW/MSVC)
+- docs: Doxygen and documentation updated
+
 ## [0.3.0] - 2026-12-30
 
 - feat: million random-size strings test/benchmark (sort, search, leak-checked free)
