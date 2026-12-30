@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.2] - 2026-12-30
+
+- docs: Doxygen configuration and API comments (#4)
+
 ## [0.2.1] - 2026-12-30
 
 - feat: benchmark vs utlist with correctness checks (#4)
