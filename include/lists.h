@@ -79,6 +79,10 @@ LISTS_NODISCARD bool lists_push_front(lists_t *list, int value);
 /** @brief Append value using the tail pointer. O(1). */
 LISTS_NODISCARD bool lists_push_back(lists_t *list, int value);
 
+
+/** @brief Remove head, store it in *out when out is non-null. O(1). */
+LISTS_NODISCARD bool lists_pop_front(lists_t *list, int *out);
+
 #ifdef __cplusplus
 }
 #endif

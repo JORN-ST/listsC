@@ -139,3 +139,15 @@ bool lists_push_back(lists_t *list, int value) {
   return true;
 }
 
+
+bool lists_pop_front(lists_t *list, int *out) {
+  if (!list->head) return false;
+  lists_node_t *n = list->head;
+  if (out) *out = n->value;
+  list->head = n->next;
+  if (!list->head) list->tail = LISTS_NULLPTR;
+  list->size--;
+  node_free(list, n);
+  return true;
+}
+
