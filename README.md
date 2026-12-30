@@ -4,12 +4,12 @@
 ![MSBuild](https://github.com/JORN-ST/listsC/actions/workflows/msbuild.yml/badge.svg)
 ![CodeQL](https://github.com/JORN-ST/listsC/actions/workflows/codeql.yml/badge.svg)
 ![C17](https://img.shields.io/badge/C-17%20baseline%20%2F%2023%20optional-blue)
-![Version](https://img.shields.io/badge/version-0.2.16-green)
+![Version](https://img.shields.io/badge/version-0.3.0-green)
 
 A fast singly linked list library in C: arena allocation, cache-friendly
 32-byte nodes, prefetching traversal, SIMD arena scan, advanced algorithms
 and an adaptive ("AI") layer. Static and shared libraries via CMake.
-Version 0.2.16 (Testing, below 1.0.0).
+Version 0.3.0 (Testing, below 1.0.0).
 
 ## Features
 
@@ -139,3 +139,35 @@ adaptive layer gives no benefit and costs a frequency increment.
 - [CHANGELOG.md](CHANGELOG.md) - every batch and version
 - [ROADMAP.md](ROADMAP.md)
 - Doxygen: `doxygen Doxyfile`, HTML in `docs/doxygen/html`
+
+
+## Million strings, threads, build options (0.3.0)
+
+`bench_strings` builds a list of 1000000 strings of random size
+(4-64 chars), merge-sorts it, scans/searches it and frees everything
+(leak-checked with valgrind/ASan). `test_strings_million` is the same
+code as a CTest.
+
+Parallel merge sort (`lists_sort_merge_parallel`, thread pool,
+C17 atomic task counter) and adaptive AI can be toggled:
+
+```sh
+cmake -DLISTS_ENABLE_THREADS=ON -DLISTS_ENABLE_AI=ON ..
+cmake -DLISTS_ENABLE_THREADS=OFF -DLISTS_ENABLE_AI=OFF ..
+cmake -DLISTS_ONE_THREAD_PER_CORE=OFF ..  # allow SMT threads
+```
+
+Measured (Linux, Release): 1000000 random-size strings (35.0 MB payload):
+build 136 ms, merge sort 711 ms, search scan 165 ms, free 354 ms.
+ASan/UBSan clean at 200000 strings; valgrind not installed on the
+benchmark host, CI valgrind job covers the test suite.
+Parallel merge sort, 1000000 ints: 1 thread 437 ms, 2 threads 407 ms,
+4 threads 424 ms - no meaningful gain, serial merge and memory
+bandwidth dominate; reported honestly.
+
+Threading policy: one thread per physical core, never per SMT thread.
+lists_physical_cores() counts physical cores (/proc/cpuinfo unique
+physical/core id on Linux, RelationProcessorCore on Windows);
+lists_sort_merge_parallel(list, 0) uses exactly that many threads and
+explicit counts are capped at the physical core count.
+LISTS_ONE_THREAD_PER_CORE=OFF means all logical (SMT) threads are used.

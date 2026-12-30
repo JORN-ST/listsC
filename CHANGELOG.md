@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0] - 2026-12-30
+
+- feat: million random-size strings test/benchmark (sort, search, leak-checked free)
+- feat: parallel merge sort thread pool, C17 atomics, scaling benchmark
+- build: LISTS_ENABLE_THREADS / LISTS_ENABLE_AI / LISTS_ONE_THREAD_PER_CORE CMake options
+- docs: Doxygen and documentation updated, one thread per physical core
+
 ## [0.2.16] - 2026-12-30
 
 - remove: OpenCL GPU search benchmark and its documentation sections

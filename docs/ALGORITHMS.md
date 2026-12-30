@@ -1,6 +1,6 @@
 # Algorithms
 
-Version 0.2.16. All algorithms are tested per-algorithm in `tests/`
+Version 0.3.0. All algorithms are tested per-algorithm in `tests/`
 (19 CTest tests) and benchmarked in `bench/bench_lists.c` against
 utlist (vendored `bench/utlist.h`, BSD licence in the file).
 
@@ -59,3 +59,14 @@ Deterministic LCG data, correctness verified after every sort,
 -O2/-O3/-Ofast/-march=native/LTO/PGO and prefetch on/off. Windows:
 MSVC, GCC MinGW and Clang MinGW, all C17, best flags, built natively. WSL and Windows timings are noisy; small
 differences are ties.
+
+
+## Parallel merge sort and million strings (0.3.0)
+
+The list is split into 4x-threads chunks, chunks are merge-sorted by a
+thread pool dispatched through a C17 atomic counter, then merged
+pairwise. Million-string benchmark: random-size strings (4-64 chars),
+merge sort by strcmp, linear search scan, full free; results in README.
+
+One thread per physical core: SMT siblings share execution units and
+cache, so oversubscribing them does not help a memory-bound merge.
