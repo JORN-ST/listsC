@@ -103,6 +103,11 @@ void lists_reverse(lists_t *list);
 /** @brief Floyd tortoise-and-hare cycle detection. O(n) time, O(1) memory. */
 LISTS_NODISCARD bool lists_has_cycle(const lists_t *list);
 
+
+/** @brief Concatenate src onto dst in O(1); src becomes empty.
+ *  Both lists must use the same allocator (both malloc or same arena). */
+LISTS_NODISCARD bool lists_merge(lists_t *dst, lists_t *src);
+
 #ifdef __cplusplus
 }
 #endif

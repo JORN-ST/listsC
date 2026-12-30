@@ -210,3 +210,40 @@ bool lists_has_cycle(const lists_t *list) {
   return false;
 }
 
+
+bool lists_merge(lists_t *dst, lists_t *src) {
+  if (dst->arena != src->arena) return false;
+  if (!src->head) return true;
+  if (dst->tail) dst->tail->next = src->head; else dst->head = src->head;
+  dst->tail = src->tail;
+  dst->size += src->size;
+  src->head = src->tail = LISTS_NULLPTR; src->size = 0;
+  return true;
+}
+/* Merge two sorted node chains; branchless-style selection, prefetched. */
+LISTS_MAYBE_UNUSED static lists_node_t *merge_chains(lists_node_t *a, lists_node_t *b,
+                                  lists_node_t **tail_out) {
+  lists_node_t dummy; dummy.next = LISTS_NULLPTR;
+  lists_node_t *tail = &dummy;
+  while (a && b) {
+    LISTS_PREFETCH(a->next); LISTS_PREFETCH(b->next);
+    bool take_a = a->value <= b->value;
+    lists_node_t *pick = take_a ? a : b;
+    a = take_a ? a->next : a;
+    b = take_a ? b : b->next;
+    tail->next = pick; tail = pick;
+  }
+  tail->next = a ? a : b;
+  while (tail->next) tail = tail->next;
+  *tail_out = tail;
+  return dummy.next;
+}
+LISTS_MAYBE_UNUSED static lists_node_t *split_run(lists_node_t *head, size_t width,
+                               lists_node_t **rest) {
+  if (!head) { *rest = LISTS_NULLPTR; return LISTS_NULLPTR; }
+  lists_node_t *n = head;
+  for (size_t i = 1; i < width && n->next; i++) n = n->next;
+  *rest = n->next; n->next = LISTS_NULLPTR;
+  return head;
+}
+

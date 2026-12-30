@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.1.10] - 2026-12-30
+
+- feat: O(1) merge/concat with test (#4)
+
 ## [0.1.9] - 2026-12-30
 
 - feat: Floyd cycle detection with test (#4)
