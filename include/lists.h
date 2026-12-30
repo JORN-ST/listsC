@@ -75,6 +75,10 @@ LISTS_NODISCARD bool lists_empty(const lists_t *list);
 /** @brief Prepend value. O(1). @return false on allocation failure. */
 LISTS_NODISCARD bool lists_push_front(lists_t *list, int value);
 
+
+/** @brief Append value using the tail pointer. O(1). */
+LISTS_NODISCARD bool lists_push_back(lists_t *list, int value);
+
 #ifdef __cplusplus
 }
 #endif

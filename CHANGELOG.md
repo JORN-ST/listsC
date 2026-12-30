@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.1.3] - 2026-12-30
+
+- feat: push_back O(1) via tail with test (#4)
+
 ## [0.1.2] - 2026-12-30
 
 - feat: push_front with test (#4)

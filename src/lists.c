@@ -130,3 +130,12 @@ bool lists_push_front(lists_t *list, int value) {
   return true;
 }
 
+
+bool lists_push_back(lists_t *list, int value) {
+  lists_node_t *n = node_new(list, value);
+  if (!n) return false;
+  if (list->tail) list->tail->next = n; else list->head = n;
+  list->tail = n; list->size++;
+  return true;
+}
+
