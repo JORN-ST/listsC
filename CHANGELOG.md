@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.0] - 2026-12-30
+
+- feat: adaptive AI access, sort selection, ONNX fallback hook (#4)
+
 ## [0.1.17] - 2026-12-30
 
 - feat: skip list O(log n) search with test (#4)
