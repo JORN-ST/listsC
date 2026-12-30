@@ -6,7 +6,7 @@
 #include <immintrin.h>
 #define LISTS_HAVE_AVX2 1
 #endif
-#if defined(__GNUC__) || defined(__clang__)
+#if (defined(__GNUC__) || defined(__clang__)) && !defined(LISTS_NO_PREFETCH)
 #define LISTS_PREFETCH(p) __builtin_prefetch((p), 0, 1)
 #else
 #define LISTS_PREFETCH(p) ((void)0)

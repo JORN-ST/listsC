@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.6] - 2026-12-30
+
+- feat: LISTS_NO_PREFETCH switch for prefetch on/off benchmark (#4)
+
 ## [0.2.5] - 2026-12-30
 
 - chore: CLion project, CMakePresets and run configurations (#4)
