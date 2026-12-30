@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.3.6] - 2026-12-30
+
+- fix: Windows x64 ABI register order in SSE2/AVX2/AVX-512 asm kernels
+
 ## [0.3.5] - 2026-12-30
 
 - fix: Windows MinGW lists.lib collision between static and shared targets

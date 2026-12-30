@@ -19,9 +19,10 @@
 #endif
 lists_arena_scan_sse2:
 #ifdef _WIN32
+	mov	r10, rdx	/* n */
 	mov	edx, r8d	/* needle */
 	mov	r8, rcx		/* values */
-	mov	rcx, rdx	/* n */
+	mov	rcx, r10
 #else
 	mov	r8, rdi		/* values */
 	mov	rcx, rsi	/* n */
@@ -120,9 +121,10 @@ lists_arena_scan_sse2:
 #endif
 lists_arena_scan_avx2:
 #ifdef _WIN32
+	mov	r10, rdx
 	mov	edx, r8d
 	mov	r8, rcx
-	mov	rcx, rdx
+	mov	rcx, r10
 #else
 	mov	r8, rdi
 	mov	rcx, rsi
@@ -228,9 +230,10 @@ lists_arena_scan_avx2:
 #endif
 lists_arena_scan_avx512:
 #ifdef _WIN32
+	mov	r10, rdx
 	mov	edx, r8d
 	mov	r8, rcx
-	mov	rcx, rdx
+	mov	rcx, r10
 #else
 	mov	r8, rdi
 	mov	rcx, rsi
