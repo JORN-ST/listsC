@@ -4,17 +4,26 @@
 ![MSBuild](https://github.com/JORN-ST/listsC/actions/workflows/msbuild.yml/badge.svg)
 ![CodeQL](https://github.com/JORN-ST/listsC/actions/workflows/codeql.yml/badge.svg)
 ![C17](https://img.shields.io/badge/C-17%20baseline%20%2F%2023%20optional-blue)
-![Version](https://img.shields.io/badge/version-0.3.2-green)
+![Version](https://img.shields.io/badge/version-0.3.11-green)
 
 A fast singly linked list library in C: arena allocation, cache-friendly
-32-byte nodes, prefetching traversal, SIMD arena scan, advanced algorithms
-and an adaptive ("AI") layer. Static and shared libraries via CMake.
-Version 0.3.2 (Testing, below 1.0.0).
+16-byte nodes linked by 32-bit offsets, prefetching traversal, SIMD arena
+scan, advanced algorithms and an adaptive ("AI") layer that is always
+compiled in. Static and shared libraries via CMake.
+Version 0.3.11 (Testing, below 1.0.0).
 
 ## Features
 
-- Arena allocator: nodes, a parallel `int values[]` array and a validity
-  bitmap in one chunk; sequential allocation, bulk free, free-list reuse.
+- Arena allocator: one contiguous growable block of 16-byte nodes linked
+  by 32-bit offsets (`next`/`head`/`tail` are node indices, `LISTS_NIL`
+  terminates), a parallel `int values[]` array and a validity bitmap;
+  sequential allocation, bulk free, free-list reuse. Offsets stay valid
+  when the arena reallocates. The public function API is unchanged;
+  traversal uses `lists_head()` / `lists_tail()` / `lists_next()` /
+  `lists_node_at()` to resolve offsets. Every list is arena-backed
+  (`lists_init` creates the arena lazily, `lists_init_arena` pre-sizes
+  it); merging lists from different arenas copies values, merging lists
+  that share an arena is an O(1) splice.
 - C17 baseline everywhere including MSVC; C23 optional
   (`-DLISTS_C_STANDARD=23`) where the compiler allows it: `nullptr`,
   `bool` without `<stdbool.h>`, `[[nodiscard]]`, `typeof`, `constexpr`,
@@ -25,7 +34,7 @@ Version 0.3.2 (Testing, below 1.0.0).
 - Algorithms: bottom-up merge sort, natural Timsort-like run sort, LSD
   radix sort, insertion sort, k-way heap merge, Floyd cycle detection,
   in-place reverse, skip list search, SIMD (AVX2) arena membership scan.
-- Adaptive layer: frequency-learned move-to-front access, hot-access
+- Adaptive AI layer, always compiled in (no build option to disable it): frequency-learned move-to-front access, hot-access
   prediction, data-distribution sort selection; optional ONNX Runtime
   backend (`-DLISTS_WITH_ONNX=ON`) with a lightweight C fallback model.
 - CLion project with CMakePresets and run configurations.
@@ -35,12 +44,12 @@ Version 0.3.2 (Testing, below 1.0.0).
 
 | Operation | Time | Extra memory | Notes |
 |---|---|---|---|
-| push_front / push_back / pop_front | O(1) | O(1) | tail pointer, arena |
+| push_front / push_back / pop_front | O(1) | O(1) | tail offset, arena |
 | find / remove | O(n) | O(1) | prefetched |
 | arena_contains (SIMD) | O(n) vectorised | O(1) | AVX2 scan of arena values |
 | reverse | O(n) | O(1) | in place |
 | has_cycle (Floyd) | O(n) | O(1) | tortoise and hare |
-| merge (concat) | O(1) | O(1) | tail splice |
+| merge (concat) | O(1) same arena, O(n) cross-arena copy | O(1) | offset splice |
 | merge_k (heap) | O(N log k) | O(k) | binary min-heap |
 | sort_merge (bottom-up) | O(n log n) | O(1) | stable |
 | sort_natural (run detection) | O(n) sorted, O(n log n) worst | O(1) | Timsort-like |
@@ -253,11 +262,12 @@ Assembly fragments and dispatch details: docs/ALGORITHMS.md.
 code as a CTest.
 
 Parallel merge sort (`lists_sort_merge_parallel`, thread pool,
-C17 atomic task counter) and adaptive AI can be toggled:
+C17 atomic task counter) can be toggled; the adaptive AI layer is
+always compiled in and has no disable option:
 
 ```sh
-cmake -DLISTS_ENABLE_THREADS=ON -DLISTS_ENABLE_AI=ON ..
-cmake -DLISTS_ENABLE_THREADS=OFF -DLISTS_ENABLE_AI=OFF ..
+cmake -DLISTS_ENABLE_THREADS=ON ..
+cmake -DLISTS_ENABLE_THREADS=OFF ..
 cmake -DLISTS_ONE_THREAD_PER_CORE=OFF ..  # allow SMT threads
 ```
 
@@ -283,3 +293,17 @@ on Windows, sort: GCC MinGW 813 ms, MSVC 844 ms, Clang MinGW 1800 ms;
 build 154/168/210 ms, search scan 142/132/194 ms, free 368/327/548 ms.
 Note: Windows benchmark ran while 5 threads were busy with another
 task, timings may be disturbed; treat as indicative, not final.
+
+## 32-bit offsets instead of pointers (0.3.11)
+
+Nodes shrank from 32 to 16 bytes: `next`, `head` and `tail` are now
+32-bit arena offsets (node indices) instead of 64-bit pointers, in one
+contiguous growable arena block. Twice as many nodes fit in a cache
+line and offsets survive arena reallocation.
+
+Radix sort, 1000000 ints, median of 5 interleaved before/after runs
+(same host, Release, warmup 100000, correctness verified by the
+benchmark): **296.0 ms before (32-byte pointer nodes) vs 263.1 ms
+after (16-byte offset nodes), about 11% faster**. The before runs
+spread 284.6-366.3 ms and the after runs 248.7-290.6 ms on a noisy
+WSL2 host, so treat the gain as indicative, not exact.

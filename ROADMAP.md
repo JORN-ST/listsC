@@ -1,6 +1,6 @@
 # Roadmap
 
-Current version: 0.3.2 (Testing).
+Current version: 0.3.11 (Testing).
 
 ## Done
 - [x] Arena allocator, cache-friendly nodes, SIMD arena scan
@@ -14,6 +14,8 @@ Current version: 0.3.2 (Testing).
 - [x] Head-to-head vs GLib GSList, utlist, std::list (1M, interleaved medians)
 - [x] Head-to-head vs kernel list, Boost.Intrusive, folly, EASTL (1M, Linux and Windows)
 - [x] CPUID SIMD dispatch, SSE2/AVX2 asm arena scan, optional AVX-512
+- [x] 32-bit arena offsets instead of pointers, 16-byte nodes
+- [x] Adaptive AI always compiled in (no disable option)
 
 ## Next
 - [ ] Verify ONNX Runtime backend on a machine with the SDK installed

@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.3.11] - 2026-12-30
+
+- docs: offset arena design and radix benchmark before/after (1M ints, median of 5 interleaved: 296.0 ms pointer nodes vs 263.1 ms offset nodes), AI always compiled in, README/ALGORITHMS/ROADMAP/Doxygen updated
+
 ## [0.3.10] - 2026-12-30
 
 - feat: 32-bit arena offsets instead of pointers (next/head/tail are node indices, LISTS_NIL), 16-byte nodes in one contiguous growable arena; public function API unchanged, lists_head/lists_tail/lists_next/lists_node_at accessors added

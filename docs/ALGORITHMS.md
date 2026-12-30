@@ -1,14 +1,28 @@
 # Algorithms
 
-Version 0.3.2. All algorithms are tested per-algorithm in `tests/`
-(19 CTest tests) and benchmarked in `bench/bench_lists.c` against
+Version 0.3.11. All algorithms are tested per-algorithm in `tests/`
+(21 CTest tests) and benchmarked in `bench/bench_lists.c` against
 utlist (vendored `bench/utlist.h`, BSD licence in the file).
 
 ## Arena allocation and cache layout
-Nodes are 32 bytes, 16-byte aligned (_Alignas). Arena chunks hold nodes, a parallel `int values[]`
-array and a validity bitmap in one allocation. Sequential push is
-cache friendly, bulk free is O(chunks), removed slots go to a free list
-and are marked invalid so the SIMD scan stays correct.
+Nodes are 16 bytes, 16-byte aligned (_Alignas): value, access frequency
+and two 32-bit offsets. `next`, `head` and `tail` are arena offsets
+(node indices, `LISTS_NIL` terminates), never pointers, so the chain
+survives arena reallocation and twice as many nodes fit in a cache
+line as with the old 32-byte pointer nodes. The arena is one contiguous
+growable block (doubling, free-list reuse) holding nodes, a parallel
+`int values[]` array and a validity bitmap. Sequential push is cache
+friendly, bulk free is O(1), removed slots go to a free list and are
+marked invalid so the SIMD scan stays correct. The public function API
+is unchanged; `lists_head()` / `lists_tail()` / `lists_next()` /
+`lists_node_at()` resolve offsets to node pointers (invalidated by the
+next arena growth). Merging lists that share an arena is an O(1)
+offset splice; merging across arenas copies values because offsets
+are arena-local.
+
+Radix sort 1000000 ints, median of 5 interleaved before/after runs:
+296.0 ms with 32-byte pointer nodes vs 263.1 ms with 16-byte offset
+nodes, about 11% faster (noisy WSL2 host, indicative).
 
 ## Bottom-up merge sort
 Iterative width doubling, stable, O(n log n) time, O(1) extra memory.
@@ -40,7 +54,7 @@ AVX2 `_mm256_cmpeq_epi32` over the arena `values[]` array with validity
 check on matches; scalar fallback without AVX2. Pointer chasing cannot
 use SIMD; the arena layout is what makes vectorisation possible.
 
-## Adaptive AI layer
+## Adaptive AI layer (always compiled in, no disable option)
 Frequency-learned move-to-front: each access increments a counter,
 hot nodes (freq >= 2 or long walk) move to the front. Hot prediction
 compares node frequency with the list average. Sort selection samples
