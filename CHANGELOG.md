@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.3.3] - 2026-12-30
+
+- bench: head-to-head vs GLib GSList, utlist, std::list (bench_compare, interleaved medians)
+- feat: hand-written SSE2 x86-64 assembly arena scan (LISTS_ENABLE_SSE2_ASM), scalar C reference
+
 ## [0.3.2] - 2026-12-30
 
 - docs: Windows benchmark disturbance note, Doxygen updated

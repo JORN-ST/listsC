@@ -62,8 +62,13 @@ typedef struct lists_node {
   int reserved;              /**< Padding / future use. */
   struct lists_node *next;   /**< Next node or null. */
 } lists_node_t;
+#ifdef __cplusplus
+static_assert(sizeof(lists_node_t) <= 32, "node must stay cache friendly");
+static_assert(LISTS_ALIGNOF(lists_node_t) == 16, "node must stay 16-byte aligned");
+#else
 _Static_assert(sizeof(lists_node_t) <= 32, "node must stay cache friendly");
 _Static_assert(LISTS_ALIGNOF(lists_node_t) == 16, "node must stay 16-byte aligned");
+#endif
 typedef struct lists_arena lists_arena_t; /**< Opaque arena allocator. */
 /** @brief List handle. Zero-initialise or call lists_init(). */
 typedef struct lists {
@@ -165,10 +170,23 @@ void lists_sort_insertion(lists_t *list);
 LISTS_NODISCARD bool lists_merge_k(lists_t *dst, lists_t *lists[], size_t k);
 
 
-/** @brief SIMD membership scan over arena values (AVX2 where available,
- *  scalar fallback). O(n) but vectorised and cache friendly; only valid
- *  for arena-backed lists. @return false for malloc-backed lists. */
+/** @brief Membership scan over arena values. Uses the hand-written SSE2
+ *  assembly kernel (x86-64, LISTS_ENABLE_SSE2_ASM) where built, else
+ *  AVX2 intrinsics, else scalar C. O(n) but vectorised and cache
+ *  friendly; only valid for arena-backed lists.
+ *  @return false for malloc-backed lists. */
 LISTS_NODISCARD bool lists_arena_contains(const lists_t *list, int value);
+
+/** @brief Scalar C reference for lists_arena_contains() (benchmark
+ *  baseline and portable fallback). Same contract. */
+LISTS_NODISCARD bool lists_arena_contains_scalar(const lists_t *list,
+                                                 int value);
+#ifdef LISTS_HAVE_SSE2_ASM
+/** @brief SSE2 assembly scan kernel (src/arena_scan_sse2.S): index of
+ *  the first element equal to @p needle in @p values[0..n), or -1.
+ *  16 ints/iteration, prefetchnta ahead, no out-of-bounds reads. */
+long lists_arena_scan_sse2(const int *values, size_t n, int needle);
+#endif
 
 #ifdef __cplusplus
 }

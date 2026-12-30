@@ -413,8 +413,29 @@ bool lists_merge_k(lists_t *dst, lists_t *lists[], size_t k) {
 }
 
 
+bool lists_arena_contains_scalar(const lists_t *list, int value) {
+  if (!list->arena) return false;
+  for (lists_chunk_t *c = list->arena->chunks; c; c = c->next)
+    for (size_t i = 0; i < c->used; i++)
+      if (c->valid[i] && c->values[i] == value) return true;
+  return false;
+}
+
 bool lists_arena_contains(const lists_t *list, int value) {
   if (!list->arena) return false;
+#ifdef LISTS_HAVE_SSE2_ASM
+  for (lists_chunk_t *c = list->arena->chunks; c; c = c->next) {
+    size_t i = 0;
+    while (i < c->used) {
+      long hit = lists_arena_scan_sse2(c->values + i, c->used - i, value);
+      if (hit < 0) break;
+      i += (size_t)hit;
+      if (c->valid[i]) return true;
+      i++; /* stale slot: resume after it */
+    }
+  }
+  return false;
+#else
   for (lists_chunk_t *c = list->arena->chunks; c; c = c->next) {
     size_t i = 0;
 #ifdef LISTS_HAVE_AVX2
@@ -434,5 +455,6 @@ bool lists_arena_contains(const lists_t *list, int value) {
       if (c->valid[i] && c->values[i] == value) return true;
   }
   return false;
+#endif
 }
 
