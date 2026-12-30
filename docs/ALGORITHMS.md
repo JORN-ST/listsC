@@ -1,6 +1,6 @@
 # Algorithms
 
-Version 0.3.11. All algorithms are tested per-algorithm in `tests/`
+Version 0.3.12. All algorithms are tested per-algorithm in `tests/`
 (21 CTest tests) and benchmarked in `bench/bench_lists.c` against
 utlist (vendored `bench/utlist.h`, BSD licence in the file).
 
@@ -10,7 +10,7 @@ and two 32-bit offsets. `next`, `head` and `tail` are arena offsets
 (node indices, `LISTS_NIL` terminates), never pointers, so the chain
 survives arena reallocation and twice as many nodes fit in a cache
 line as with the old 32-byte pointer nodes. The arena is one contiguous
-growable block (doubling, free-list reuse) holding nodes, a parallel
+growable block (growth blocks of at least 65536 nodes / 1 MiB of nodes, doubling beyond that, free-list reuse) holding nodes, a parallel
 `int values[]` array and a validity bitmap. Sequential push is cache
 friendly, bulk free is O(1), removed slots go to a free list and are
 marked invalid so the SIMD scan stays correct. The public function API
@@ -194,3 +194,8 @@ rotating order, warmup at 100000, medians via
 `bench/compare_median.py`. Results and conclusions are in README.md:
 radix sort and arena build win, plain merge sort loses to
 GSList/std::list, traversal ties within noise.
+
+Larger arena blocks (65536 nodes minimum growth, 0.3.12): push_front
+1000000 median 15.82 ms before vs 15.47 ms after, radix 270.9 vs
+268.1 ms, median of 5 interleaved runs; inside noise, fewer
+reallocations, up to 1 MiB spare capacity.

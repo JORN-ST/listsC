@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.3.12] - 2026-12-30
+
+- perf: arena growth blocks increased to at least 65536 nodes (1 MiB of nodes), default initial capacity 65536; benchmark 1M median of 5 interleaved: push_front_arena 15.82 -> 15.47 ms, sort_radix 270.9 -> 268.1 ms (inside noise, fewer reallocations)
+
 ## [0.3.11] - 2026-12-30
 
 - docs: offset arena design and radix benchmark before/after (1M ints, median of 5 interleaved: 296.0 ms pointer nodes vs 263.1 ms offset nodes), AI always compiled in, README/ALGORITHMS/ROADMAP/Doxygen updated

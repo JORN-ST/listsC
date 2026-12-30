@@ -4,13 +4,13 @@
 ![MSBuild](https://github.com/JORN-ST/listsC/actions/workflows/msbuild.yml/badge.svg)
 ![CodeQL](https://github.com/JORN-ST/listsC/actions/workflows/codeql.yml/badge.svg)
 ![C17](https://img.shields.io/badge/C-17%20baseline%20%2F%2023%20optional-blue)
-![Version](https://img.shields.io/badge/version-0.3.11-green)
+![Version](https://img.shields.io/badge/version-0.3.12-green)
 
 A fast singly linked list library in C: arena allocation, cache-friendly
 16-byte nodes linked by 32-bit offsets, prefetching traversal, SIMD arena
 scan, advanced algorithms and an adaptive ("AI") layer that is always
 compiled in. Static and shared libraries via CMake.
-Version 0.3.11 (Testing, below 1.0.0).
+Version 0.3.12 (Testing, below 1.0.0).
 
 ## Features
 
@@ -294,7 +294,7 @@ build 154/168/210 ms, search scan 142/132/194 ms, free 368/327/548 ms.
 Note: Windows benchmark ran while 5 threads were busy with another
 task, timings may be disturbed; treat as indicative, not final.
 
-## 32-bit offsets instead of pointers (0.3.11)
+## 32-bit offsets instead of pointers (0.3.12)
 
 Nodes shrank from 32 to 16 bytes: `next`, `head` and `tail` are now
 32-bit arena offsets (node indices) instead of 64-bit pointers, in one
@@ -307,3 +307,11 @@ benchmark): **296.0 ms before (32-byte pointer nodes) vs 263.1 ms
 after (16-byte offset nodes), about 11% faster**. The before runs
 spread 284.6-366.3 ms and the after runs 248.7-290.6 ms on a noisy
 WSL2 host, so treat the gain as indicative, not exact.
+
+Arena blocks grew to at least 65536 nodes (1 MiB of nodes) per growth
+step, default initial capacity 65536. Benchmark 1000000 elements,
+median of 5 interleaved before/after runs: push_front_arena
+15.82 ms before vs 15.47 ms after, sort_radix 270.9 ms vs 268.1 ms.
+Both differences are inside run-to-run noise on this host: the win is
+fewer reallocations while building, paid with up to one 1 MiB block of
+spare capacity.

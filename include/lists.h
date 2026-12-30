@@ -105,7 +105,8 @@ LISTS_NODISCARD lists_node_t *lists_next(const lists_t *list,
  *  lazily on the first push, linked by 32-bit offsets. O(1). */
 void lists_init(lists_t *list);
 /** @brief Initialise with a pre-sized arena (initial capacity in nodes,
- *  0 = 1024; the arena doubles when full). Nodes are allocated
+ *  0 = 65536; the arena grows in blocks of at least 65536 nodes,
+ *  doubling beyond that). Nodes are allocated
  *  sequentially in one contiguous block: cache friendly, bulk free.
  *  @return false on allocation failure. */
 LISTS_NODISCARD bool lists_init_arena(lists_t *list, size_t chunk_nodes);

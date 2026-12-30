@@ -18,7 +18,10 @@
 /* Arena: one contiguous growable block of 16-byte nodes linked by
  * 32-bit offsets, plus a parallel int values[] array (SIMD-scannable)
  * and a valid[] bitmap. Sequential allocation is cache friendly,
- * offsets survive reallocation, bulk free is O(1). */
+ * offsets survive reallocation, bulk free is O(1). The arena grows in
+ * large blocks (at least LISTS_ARENA_BLOCK nodes, 1 MiB of nodes) so
+ * building a million-node list reallocates only a handful of times. */
+#define LISTS_ARENA_BLOCK 65536u
 static bool arena_reserve(lists_arena_t *a, size_t capacity) {
   if (capacity <= a->capacity) return true;
   if (capacity > LISTS_NIL) capacity = LISTS_NIL;
@@ -41,7 +44,7 @@ static bool arena_ensure(lists_t *list) {
   if (list->arena) return true;
   lists_arena_t *a = (lists_arena_t *)calloc(1, sizeof(*a));
   if (!a) return false;
-  a->initial = 1024;
+  a->initial = LISTS_ARENA_BLOCK;
   a->free_head = LISTS_NIL;
   list->arena = a;
   return true;
@@ -57,6 +60,8 @@ static lists_offset_t node_new(lists_t *list, int value) {
   } else {
     if (a->used == a->capacity) {
       size_t capacity = a->capacity ? a->capacity * 2 : a->initial;
+      if (capacity < a->capacity + LISTS_ARENA_BLOCK)
+        capacity = a->capacity + LISTS_ARENA_BLOCK;
       if (!arena_reserve(a, capacity)) return LISTS_NIL;
     }
     if (a->used >= LISTS_NIL) return LISTS_NIL;
