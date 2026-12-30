@@ -3,10 +3,10 @@
  * @brief Fast singly linked list of ints: arena allocation, cache-friendly
  *        nodes, prefetching traversal and advanced list algorithms.
  *
- * C23 features are used where the compiler provides them (nullptr,
- * bool/true/false without <stdbool.h>, [[nodiscard]], typeof, constexpr,
- * _Static_assert, [[maybe_unused]]); every one of them has a C17 fallback,
- * so the library also builds with MSVC in C17 mode.
+ * C17 is the baseline (also for MSVC). C23 features are used only when
+ * the compiler provides them (nullptr, bool/true/false without
+ * <stdbool.h>, [[nodiscard]], typeof, constexpr, [[maybe_unused]]);
+ * every one of them has a C17 fallback.
  */
 #ifndef LISTS_H
 #define LISTS_H

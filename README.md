@@ -3,7 +3,7 @@
 ![CI](https://github.com/JORN-ST/listsC/actions/workflows/ci.yml/badge.svg)
 ![MSBuild](https://github.com/JORN-ST/listsC/actions/workflows/msbuild.yml/badge.svg)
 ![CodeQL](https://github.com/JORN-ST/listsC/actions/workflows/codeql.yml/badge.svg)
-![C23](https://img.shields.io/badge/C-23%20%2F%2017%20fallback-blue)
+![C17](https://img.shields.io/badge/C-17%20baseline%20%2F%2023%20optional-blue)
 ![Version](https://img.shields.io/badge/version-0.2.10-green)
 
 A fast singly linked list library in C: arena allocation, cache-friendly
@@ -15,9 +15,10 @@ Version 0.2.10 (Testing, below 1.0.0).
 
 - Arena allocator: nodes, a parallel `int values[]` array and a validity
   bitmap in one chunk; sequential allocation, bulk free, free-list reuse.
-- C23 where the compiler allows it (`nullptr`, `bool` without
-  `<stdbool.h>`, `[[nodiscard]]`, `typeof`, `constexpr`, `_Static_assert`,
-  `[[maybe_unused]]`), C17 fallback everywhere including MSVC.
+- C17 baseline everywhere including MSVC; C23 optional
+  (`-DLISTS_C_STANDARD=23`) where the compiler allows it: `nullptr`,
+  `bool` without `<stdbool.h>`, `[[nodiscard]]`, `typeof`, `constexpr`,
+  `[[maybe_unused]]`.
 - Algorithms: bottom-up merge sort, natural Timsort-like run sort, LSD
   radix sort, insertion sort, k-way heap merge, Floyd cycle detection,
   in-place reverse, skip list search, SIMD (AVX2) arena membership scan.
@@ -55,8 +56,9 @@ ctest --test-dir build --output-on-failure
 ./build/bench_lists 100000
 ```
 
-C17 fallback: `-DLISTS_C_STANDARD=17` (forced automatically for MSVC).
-Presets: `cmake --preset release`, `cmake --preset sanitizers`.
+C17 is the default baseline. Optional C23: `-DLISTS_C_STANDARD=23`
+(MSVC stays on C17). Presets: `cmake --preset release`,
+`cmake --preset c23`, `cmake --preset sanitizers`.
 
 ## Benchmarks
 

@@ -1,7 +1,8 @@
 cmake_minimum_required(VERSION 3.20)
-project(lists VERSION 0.2.12 LANGUAGES C)
-# C23 where the compiler allows it, C17 fallback (MSVC) via -DLISTS_C_STANDARD=17
-set(LISTS_C_STANDARD 23 CACHE STRING "C standard: 23 or 17")
+project(lists VERSION 0.2.13 LANGUAGES C)
+# C17 is the baseline; C23 is optional where the compiler allows it:
+#   cmake -DLISTS_C_STANDARD=23
+set(LISTS_C_STANDARD 17 CACHE STRING "C standard: 17 (baseline) or 23 (optional)")
 if(MSVC AND LISTS_C_STANDARD GREATER 17)
   message(STATUS "MSVC: C23 not fully available, falling back to C17")
   set(LISTS_C_STANDARD 17)

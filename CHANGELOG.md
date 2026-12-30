@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.13] - 2026-12-30
+
+- build: C17 baseline, C23 optional (#4)
+
 ## [0.2.12] - 2026-12-30
 
 - ci: CodeQL actions read permission (#5)

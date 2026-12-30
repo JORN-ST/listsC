@@ -7,7 +7,7 @@ Current version: 0.2.10 (Testing).
 - [x] Merge / natural / radix / insertion sort, k-way heap merge
 - [x] Floyd cycle detection, in-place reverse, skip list
 - [x] Adaptive AI access and sort selection, ONNX optional backend
-- [x] C23 with C17 fallback, MSVC build, CLion project
+- [x] C17 baseline, optional C23, MSVC build, CLion project
 - [x] CI: GCC/Clang matrix, sanitizers, valgrind, CodeQL, Doxygen,
       benchmark regression, MSBuild on Windows
 - [x] Benchmarks vs utlist, Linux and Windows, OpenCL negative result
