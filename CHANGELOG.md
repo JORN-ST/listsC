@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.12] - 2026-12-30
+
+- ci: CodeQL actions read permission (#5)
+
 ## [0.2.11] - 2026-12-30
 
 - ci: default Visual Studio generator on windows-latest, CodeQL contents permission (#3, #4)
