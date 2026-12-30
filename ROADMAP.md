@@ -12,6 +12,7 @@ Current version: 0.3.2 (Testing).
       benchmark regression, MSBuild on Windows
 - [x] Benchmarks vs utlist, Linux and Windows
 - [x] Head-to-head vs GLib GSList, utlist, std::list (1M, interleaved medians)
+- [x] Head-to-head vs kernel list, Boost.Intrusive, folly, EASTL (1M, Linux and Windows)
 - [x] CPUID SIMD dispatch, SSE2/AVX2 asm arena scan, optional AVX-512
 
 ## Next

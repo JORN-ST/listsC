@@ -169,6 +169,53 @@ tuned; use radix or the adaptive selector for large random data.
 Traversal is a tie within noise (~103-116 ms): pointer chasing over
 1000000 scattered nodes is latency bound for every library.
 
+## Head-to-head vs kernel list, Boost.Intrusive, folly, EASTL (0.3.9)
+
+Same `bench_compare`, 1000000 ints, median of 5 interleaved rounds.
+Kernel list is a userspace port of the Linux `list.h` interface with a
+stable merge sort (`bench/kernel_list.h`); Boost 1.90 Intrusive,
+folly `IntrusiveList` (header-only, source tree via
+`-DLISTS_BENCH_FOLLY_DIR=...`) and EASTL `list`
+(`-DLISTS_BENCH_EASTL_DIR=... -DLISTS_BENCH_EABASE_DIR=...`) are
+auto-detected/optional. Intrusive variants allocate one node per
+element with malloc/new, as utlist does; listsC uses its arena.
+folly::IntrusiveList has **no sort() API** - `sort_relink` is the
+usual workaround (pointer array + `std::sort` + relink, array
+allocation included), not a folly sort. Milliseconds, median.
+
+Linux (WSL2, i7-8565U, GCC 15.2, `-O3 -march=native`):
+
+| Variant | build_front | sort | traverse |
+|---|---|---|---|
+| listsC radix | **14.7** | 308.9 | 126.2 |
+| kernel list (port) | 20.6 | 818.9 | **105.7** |
+| Boost.Intrusive | 22.4 | 366.4 | 120.0 |
+| folly IntrusiveList | 23.5 | 255.8 (sort_relink) | 121.4 |
+| EASTL list | 20.0 | 348.1 | 122.1 |
+
+Windows (native, i7-8565U, GCC MinGW 15.2, `-O3 -march=native`;
+build_front spreads were wide, other load on the machine):
+
+| Variant | build_front | sort | traverse |
+|---|---|---|---|
+| listsC radix | **18.5** | **271.2** | **110.0** |
+| kernel list (port) | 52.9 | 900.4 | 112.7 |
+| Boost.Intrusive | 68.6 | 440.2 | 139.8 |
+| folly IntrusiveList | 72.6 | 315.3 (sort_relink) | 121.3 |
+| EASTL list | 77.3 | 459.8 | 135.9 |
+
+Conclusions, honestly: radix is the fastest *list sort* here on both
+systems (Linux 308.9 vs EASTL 348.1, Boost 366.4, kernel merge
+818.9; Windows 271.2 vs Boost 440.2, EASTL 459.8, kernel 900.4),
+but on Linux the folly workaround - sorting a flat pointer array
+with std::sort and relinking - beats it (255.8 ms), because it
+sorts contiguous pointers instead of chasing nodes; on Windows
+radix wins that comparison too (271.2 vs 315.3). Arena build_front
+beats every malloc-per-node variant. Traversal is again a latency
+bound tie (~106-140 ms). So: fastest sort among the list libraries
+measured, not "fastest list in the world" - a flat array of
+pointers can still win on Linux.
+
 ### SSE2 / AVX2 assembly arena scan vs C
 
 Hand-written x86-64 assembly (`src/arena_scan_sse2.S`, Intel syntax,

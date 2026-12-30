@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.3.9] - 2026-12-30
+
+- docs: head-to-head results vs kernel list, Boost.Intrusive, folly IntrusiveList, EASTL list (1M, Linux and Windows, interleaved medians)
+
 ## [0.3.8] - 2026-12-30
 
 - bench: head-to-head vs Linux kernel list (userspace port), Boost.Intrusive, folly IntrusiveList, EASTL list in bench_compare (auto-detected, optional)
