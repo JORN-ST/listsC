@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.3.13] - 2027-01-01
+
+- bench: compare against `std::forward_list<int>`, include initial arena allocation in build times and check the CSV in CTest (#7).
+- policy: increment the patch version for every change.
+
 ## [0.3.12] - 2026-12-30
 
 - perf: arena growth blocks increased to at least 65536 nodes (1 MiB of nodes), default initial capacity 65536; benchmark 1M median of 5 interleaved: push_front_arena 15.82 -> 15.47 ms, sort_radix 270.9 -> 268.1 ms (inside noise, fewer reallocations)

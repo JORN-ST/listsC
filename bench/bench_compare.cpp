@@ -1,5 +1,5 @@
 /* Head-to-head benchmark: listsC vs GLib GSList vs utlist vs std::list vs
- * Linux kernel list (userspace port) vs Boost.Intrusive vs folly
+ * std::forward_list vs Linux kernel list (userspace port) vs Boost.Intrusive vs folly
  * IntrusiveList vs EASTL list (the last three when found at configure).
  *
  * Same input data (fixed seed), same operations, 5 interleaved rounds with
@@ -39,6 +39,7 @@ void *operator new[](size_t size, size_t, size_t, const char *, int,
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
+#include <forward_list>
 #include <list>
 #include <vector>
 
@@ -77,8 +78,8 @@ static void run_lists(const std::vector<int> &data, int round, bool radix) {
   const char *name = radix ? "listsC_radix" : "listsC_merge";
   size_t n = data.size();
   lists_t l;
-  if (!lists_init_arena(&l, 65536)) std::exit(1);
   double t0 = now_ms();
+  if (!lists_init_arena(&l, 65536)) std::exit(1);
   for (int v : data)
     if (!lists_push_front(&l, v)) std::exit(1);
   emit(name, "build_front", n, round, now_ms() - t0);
@@ -146,22 +147,27 @@ static void run_gslist(const std::vector<int> &data, int round) {
   g_slist_free(head);
 }
 #endif
-static void run_stdlist(const std::vector<int> &data, int round) {
+template <class List>
+static void run_std(const char *name, const std::vector<int> &data, int round) {
   size_t n = data.size();
-  std::list<int> l;
+  List l;
   double t0 = now_ms();
   for (int v : data) l.push_front(v);
-  emit("std_list", "build_front", n, round, now_ms() - t0);
+  emit(name, "build_front", n, round, now_ms() - t0);
   l.clear();
-  for (int v : data) l.push_back(v);
+  l.assign(data.begin(), data.end());  // input order, outside the timer
   t0 = now_ms();
   l.sort();
-  emit("std_list", "sort", n, round, now_ms() - t0);
+  emit(name, "sort", n, round, now_ms() - t0);
   t0 = now_ms();
   long long sum = 0;
   for (int v : l) sum += v;
-  emit("std_list", "traverse", n, round, now_ms() - t0);
+  emit(name, "traverse", n, round, now_ms() - t0);
   sink = sum;
+  if (!std::is_sorted(l.begin(), l.end())) {
+    std::fprintf(stderr, "%s sort failed\n", name);
+    std::exit(2);
+  }
 }
 
 struct KNode { int value; struct list_head node; };
@@ -328,7 +334,14 @@ int main(int argc, char **argv) {
 #ifdef LISTS_HAVE_GLIB
       run_gslist,
 #endif
-      run_utlist, run_stdlist, run_kernel,
+      run_utlist,
+      [](const std::vector<int> &d, int r) {
+        run_std<std::list<int>>("std_list", d, r);
+      },
+      [](const std::vector<int> &d, int r) {
+        run_std<std::forward_list<int>>("std_forward_list", d, r);
+      },
+      run_kernel,
 #ifdef LISTS_HAVE_BOOST
       run_boost,
 #endif

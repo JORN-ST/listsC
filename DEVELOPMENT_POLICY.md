@@ -2,7 +2,7 @@
 
 1. Open a GitHub issue **before implementation**. Classify it as feature, bug, improvement, documentation or maintenance; describe the goal/problem, scope, acceptance criteria and planned verification.
 2. Implement the smallest coherent change and reference the issue in commits or pull requests. Preserve existing behavior unless the issue explicitly changes it.
-3. Each new user-facing functionality increments the project's current patch version by one (`x.y.z` → `x.y.(z+1)`, i.e. +0.0.1). Keep manifests, displayed versions, release notes and changelog consistent. Documentation-only changes do not invent a release or bump versions; do not rewrite historical tags.
+3. Increment the patch version by one (`+0.0.1`) for every coherent change, including fixes, benchmarks and documentation. Update manifests, displayed versions and changelog together. Preserve historical tags and benchmark versions.
 4. Run relevant local tests, builds, linters and regression checks before publication. Add tests for changed behavior; benchmark performance claims against a reproducible baseline and identify the test environment.
 5. Update README, changelog, relevant documentation and roadmap before publication. Record user-visible changes, compatibility impact and verification evidence; never publish private data or credentials.
 6. Publish the change and verify the hosted CI for the exact published revision. Never silence failures, disable required checks, skip tests to obtain a green status or claim passing results that were not observed.

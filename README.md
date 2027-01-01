@@ -4,13 +4,13 @@
 ![MSBuild](https://github.com/JORN-ST/listsC/actions/workflows/msbuild.yml/badge.svg)
 ![CodeQL](https://github.com/JORN-ST/listsC/actions/workflows/codeql.yml/badge.svg)
 ![C17](https://img.shields.io/badge/C-17%20baseline%20%2F%2023%20optional-blue)
-![Version](https://img.shields.io/badge/version-0.3.12-green)
+![Version](https://img.shields.io/badge/version-0.3.13-green)
 
 A fast singly linked list library in C: arena allocation, cache-friendly
 16-byte nodes linked by 32-bit offsets, prefetching traversal, SIMD arena
 scan, advanced algorithms and an adaptive ("AI") layer that is always
 compiled in. Static and shared libraries via CMake.
-Version 0.3.12 (Testing, below 1.0.0).
+Version 0.3.13 (Testing, below 1.0.0).
 
 ## Features
 
@@ -73,6 +73,22 @@ C17 is the default baseline. Optional C23: `-DLISTS_C_STANDARD=23`
 `cmake --preset c23`, `cmake --preset sanitizers`.
 
 ## Benchmarks
+
+### Compare singly linked lists
+
+```sh
+./build/bench_compare 1000000 5 > results.csv
+python3 bench/compare_median.py results.csv
+```
+
+Compare `std_forward_list` (C++20 `std::forward_list<int>`) with
+`listsC_merge` for comparison sorting and `listsC_radix` for integer radix
+sorting. Each variant prepends the same values, rebuilds in input order
+outside the timer, sorts, then sums the sorted values. Timings are in ms.
+Starting with 0.3.13, `build_front` includes the initial listsC arena
+allocation. The historical tables below use the original benchmark.
+
+### Historical results
 
 Median of 5 interleaved runs, 100000 elements, milliseconds.
 WSL/Windows timings are noisy; differences under ~10% are not conclusive.

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(lists VERSION 0.3.12 LANGUAGES C CXX)
+project(lists VERSION 0.3.13 LANGUAGES C CXX)
 # C17 is the baseline; C23 is optional where the compiler allows it:
 #   cmake -DLISTS_C_STANDARD=23
 set(LISTS_C_STANDARD 17 CACHE STRING "C standard: 17 (baseline) or 23 (optional)")
@@ -128,9 +128,12 @@ if(LISTS_BUILD_BENCH)
   if(NOT MSVC)
     target_compile_options(bench_lists PRIVATE -Wall -Wextra -Werror)
   endif()
-  # Head-to-head vs GLib GSList, utlist and std::list (C++17)
+  # Head-to-head vs GLib GSList, utlist, std::list and std::forward_list (C++20)
   add_executable(bench_compare bench/bench_compare.cpp)
   target_link_libraries(bench_compare PRIVATE lists_static)
+  add_test(NAME bench_compare_smoke COMMAND ${CMAKE_COMMAND}
+    -DBENCH_COMPARE=$<TARGET_FILE:bench_compare>
+    -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/check_bench_compare.cmake)
   target_include_directories(bench_compare PRIVATE bench)
   set_target_properties(bench_compare PROPERTIES CXX_STANDARD 20
                         CXX_STANDARD_REQUIRED ON)

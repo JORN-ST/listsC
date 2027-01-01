@@ -1,6 +1,6 @@
 # Algorithms
 
-Version 0.3.12. All algorithms are tested per-algorithm in `tests/`
+Version 0.3.13. All algorithms are tested per-algorithm in `tests/`
 (21 CTest tests) and benchmarked in `bench/bench_lists.c` against
 utlist (vendored `bench/utlist.h`, BSD licence in the file).
 
@@ -187,13 +187,13 @@ memory bound at 4 MB; wider vectors help but do not scale linearly.
 ## Head-to-head benchmark methodology
 
 `bench/bench_compare.cpp` compares listsC (merge and radix), GLib
-GSList, utlist and std::list on identical fixed-seed data:
+GSList, utlist, `std::forward_list<int>` and `std::list<int>` on identical fixed-seed data:
 build_front (allocation included), sort of a list built in input
 order, and traversal sum. 1000000 ints, 5 interleaved rounds with
 rotating order, warmup at 100000, medians via
-`bench/compare_median.py`. Results and conclusions are in README.md:
-radix sort and arena build win, plain merge sort loses to
-GSList/std::list, traversal ties within noise.
+`bench/compare_median.py`. Since 0.3.13 the build timer includes initial
+arena allocation. Both standard containers use range assignment before
+the sort timer and check sorted order after the traversal timer.
 
 Larger arena blocks (65536 nodes minimum growth, 0.3.12): push_front
 1000000 median 15.82 ms before vs 15.47 ms after, radix 270.9 vs
