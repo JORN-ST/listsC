@@ -1,8 +1,9 @@
 # Roadmap
 
-Current version: 0.3.12 (Testing).
+Current version: 0.3.13 (Testing).
 
 ## Done
+- [x] #6: Windows worker lifetime, merge failure handling and benchmark corrections
 - [x] Arena allocator, cache-friendly nodes, SIMD arena scan
 - [x] Merge / natural / radix / insertion sort, k-way heap merge
 - [x] Floyd cycle detection, in-place reverse, skip list

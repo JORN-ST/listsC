@@ -167,7 +167,7 @@ LISTS_NODISCARD bool lists_has_cycle(const lists_t *list);
 
 /** @brief Concatenate src onto dst; src becomes empty. O(1) when both
  *  lists share one arena, otherwise values are copied into dst's arena
- *  in O(n). @return false on allocation failure (src then unchanged). */
+ *  in O(n). @return false on self-merge or allocation failure (src unchanged). */
 LISTS_NODISCARD bool lists_merge(lists_t *dst, lists_t *src);
 
 
@@ -192,7 +192,8 @@ void lists_sort_insertion(lists_t *list);
 
 /** @brief Merge k sorted lists into dst (must be empty) with a binary
  *  min-heap: O(N log k) time, O(k) memory. Sources become empty.
- *  All lists must share the same allocator. */
+ *  Use distinct lists. On allocation failure all list contents are preserved.
+ *  Reacquire node pointers after the call, even on failure. */
 LISTS_NODISCARD bool lists_merge_k(lists_t *dst, lists_t *lists[], size_t k);
 
 

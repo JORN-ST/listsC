@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.3.13] - 2027-01-02 (Testing)
+
+- Fix #6: track successful Windows worker handles, wait individually and guard job lifetime on wait failure. Fix a double free in the core-count fallback.
+- Reject self-merge and reserve copy space before consuming k-way inputs. Add allocation-failure, retry and Windows worker fault tests.
+- Correct benchmark labels, skewed sizes and timing. Repeat matched searches at three positions and on misses.
+
 ## [0.3.12] - 2026-12-30
 
 - perf: arena growth blocks increased to at least 65536 nodes (1 MiB of nodes), default initial capacity 65536; benchmark 1M median of 5 interleaved: push_front_arena 15.82 -> 15.47 ms, sort_radix 270.9 -> 268.1 ms (inside noise, fewer reallocations)
@@ -202,4 +208,3 @@
 ## [0.1.1] - 2026-12-30
 
 - feat: library skeleton, arena allocator, CMake static+shared (#4)
-

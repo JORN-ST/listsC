@@ -16,7 +16,7 @@ typedef pthread_t lists_thread_t;
 #else
 #include <stdatomic.h>
 #endif
-typedef struct { lists_node_t *nodes; lists_offset_t *chunks; size_t n; atomic_size_t next; } job_t;
+typedef struct { lists_node_t *nodes; lists_offset_t *chunks; size_t n; atomic_size_t next, finished; } job_t;
 static lists_offset_t merge2(lists_node_t *nodes, lists_offset_t a, lists_offset_t b){
   lists_offset_t head=LISTS_NIL, tail=LISTS_NIL;
   while(a!=LISTS_NIL&&b!=LISTS_NIL){
@@ -43,7 +43,11 @@ static void run_job(job_t *j){
     j->chunks[i]=msort(j->nodes,j->chunks[i]); }
 }
 #if defined(_WIN32)
-static DWORD WINAPI worker(LPVOID p){ run_job((job_t*)p); return 0; }
+static DWORD WINAPI worker(LPVOID p){
+  job_t *job = p;
+  run_job(job);
+  atomic_fetch_add(&job->finished, 1);
+  return 0; }
 #else
 static void *worker(void *p){ run_job((job_t*)p); return NULL; }
 #endif
@@ -54,7 +58,7 @@ unsigned lists_physical_cores(void){
   if(buf && GetLogicalProcessorInformation(buf,&len)){
     unsigned n=0; size_t cnt=len/sizeof(*buf);
     for(size_t i=0;i<cnt;i++) if(buf[i].Relationship==RelationProcessorCore) n++;
-    free(buf); if(n) return n;
+    if(n){ free(buf); return n; }
   }
   free(buf);
   SYSTEM_INFO si; GetSystemInfo(&si);
@@ -105,9 +109,18 @@ void lists_sort_merge_parallel(lists_t *list, unsigned threads){
       lists_thread_t *th=malloc(threads*sizeof(*th)); unsigned started=0;
       if(th){
 #if defined(_WIN32)
-        for(unsigned i=0;i<threads;i++){ th[i]=CreateThread(NULL,0,worker,&job,0,NULL); if(th[i]) started++; }
-        if(started) WaitForMultipleObjects(started,th,TRUE,INFINITE);
-        for(unsigned i=0;i<started;i++) CloseHandle(th[i]);
+        atomic_init(&job.finished, 0);
+        for(unsigned i=0;i<threads;i++){
+          HANDLE handle=CreateThread(NULL,0,worker,&job,0,NULL);
+          if(handle) th[started++]=handle;
+        }
+        for(unsigned i=0;i<started;i++){
+          if(WaitForSingleObject(th[i],INFINITE)!=WAIT_OBJECT_0){
+            /* Even on wait failure the job must outlive every worker. */
+            while(atomic_load(&job.finished)<started) Sleep(1);
+          }
+          CloseHandle(th[i]);
+        }
 #else
         for(unsigned i=0;i<threads;i++) if(pthread_create(&th[started],NULL,worker,&job)==0) started++;
         for(unsigned i=0;i<started;i++) pthread_join(th[i],NULL);

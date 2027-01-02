@@ -8,6 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <limits.h>
 static double now_ms(void) {
 #ifdef _WIN32
   static long long freq = 0;
@@ -55,11 +56,12 @@ static void bench_sort(const char *name, int *data, size_t n, int kind) {
 }
 int main(int argc, char **argv) {
   size_t n = argc > 1 ? (size_t)atol(argv[1]) : 100000;
+  if (!n || n > INT_MAX || n > SIZE_MAX / sizeof(int)) return 1;
   int *data = (int *)malloc(n * sizeof(int));
   if (!data) return 1;
   rng_state = 12345;
   for (size_t i = 0; i < n; i++) data[i] = next_rand();
-  /* push_front arena vs malloc vs utlist prepend */
+  /* push_front arena vs lazy arena vs utlist prepend */
   {
     lists_t l; if (!lists_init_arena(&l, 4096)) return 1;
     double t0 = now_ms();
@@ -71,7 +73,7 @@ int main(int argc, char **argv) {
     lists_t l; lists_init(&l);
     double t0 = now_ms();
     for (size_t i = 0; i < n; i++) if (!lists_push_front(&l, data[i])) return 1;
-    printf("push_front_malloc,%zu,%.3f\n", n, now_ms() - t0);
+    printf("push_front_lazy_arena,%zu,%.3f\n", n, now_ms() - t0);
     lists_clear(&l);
   }
   {
@@ -118,13 +120,26 @@ int main(int argc, char **argv) {
     for (size_t i = 0; i < n; i++) if (!lists_push_back(&l, (int)i)) return 1;
     double t0 = now_ms(); lists_reverse(&l);
     printf("reverse,%zu,%.3f\n", n, now_ms() - t0);
-    t0 = now_ms();
-    volatile int found = lists_find(&l, 0) != NULL;
-    printf("find_last,%zu,%.3f\n", n, now_ms() - t0);
-    t0 = now_ms();
-    volatile int simd = lists_arena_contains(&l, 0);
-    printf("arena_contains_simd,%zu,%.3f\n", n, now_ms() - t0);
-    (void)found; (void)simd;
+    /* Same keys for both APIs. After reversal list order is the
+       opposite of physical slot order. Report total time for 100 calls. */
+    const int keys[] = {0, (int)(n / 2), (int)n - 1, -1};
+    const char *names[] = {"slot0", "mid", "last_slot", "miss"};
+    for (int k = 0; k < 4; ++k) {
+      volatile unsigned hits = 0;
+      t0 = now_ms();
+      for (int i = 0; i < 100; ++i)
+        hits += lists_find(&l, keys[k]) != NULL;
+      double elapsed = now_ms() - t0;
+      if (hits != (keys[k] < 0 ? 0u : 100u)) return 1;
+      printf("find_%s_100,%zu,%.3f\n", names[k], n, elapsed);
+      hits = 0;
+      t0 = now_ms();
+      for (int i = 0; i < 100; ++i)
+        hits += lists_arena_contains(&l, keys[k]);
+      elapsed = now_ms() - t0;
+      if (hits != (keys[k] < 0 ? 0u : 100u)) return 1;
+      printf("arena_contains_%s_100,%zu,%.3f\n", names[k], n, elapsed);
+    }
     lists_clear(&l);
   }
   /* skip list search vs linear find, skewed AI access vs classic */
@@ -148,7 +163,7 @@ int main(int argc, char **argv) {
       int v = (i % 10 < 9) ? 999 : (i % 1000); /* skewed hot set */
       lists_ai_access(&ai, &l, v);
     }
-    printf("ai_access_skewed_100k,%zu,%.3f\n", n, now_ms() - t0);
+    printf("ai_access_skewed_100k,%zu,%.3f\n", l.size, now_ms() - t0);
     lists_clear(&l);
     lists_init(&l);
     for (int i = 0; i < 1000; i++) if (!lists_push_back(&l, i)) return 1;
@@ -159,8 +174,9 @@ int main(int argc, char **argv) {
       lists_node_t *f = lists_find(&l, v);
       checksum += f ? f->value : -1;
     }
+    double elapsed = now_ms() - t0;
     fprintf(stderr, "classic checksum %lld\n", checksum);
-    printf("classic_find_skewed_100k,%zu,%.3f\n", n, now_ms() - t0);
+    printf("classic_find_skewed_100k,%zu,%.3f\n", l.size, elapsed);
     lists_clear(&l);
   }
   free(data);

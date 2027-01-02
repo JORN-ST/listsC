@@ -4,13 +4,13 @@
 ![MSBuild](https://github.com/JORN-ST/listsC/actions/workflows/msbuild.yml/badge.svg)
 ![CodeQL](https://github.com/JORN-ST/listsC/actions/workflows/codeql.yml/badge.svg)
 ![C17](https://img.shields.io/badge/C-17%20baseline%20%2F%2023%20optional-blue)
-![Version](https://img.shields.io/badge/version-0.3.12-green)
+![Version](https://img.shields.io/badge/version-0.3.13-green)
 
 A fast singly linked list library in C: arena allocation, cache-friendly
 16-byte nodes linked by 32-bit offsets, prefetching traversal, SIMD arena
 scan, advanced algorithms and an adaptive ("AI") layer that is always
 compiled in. Static and shared libraries via CMake.
-Version 0.3.12 (Testing, below 1.0.0).
+Version 0.3.13 (Testing, below 1.0.0).
 
 ## Features
 
@@ -72,7 +72,21 @@ C17 is the default baseline. Optional C23: `-DLISTS_C_STANDARD=23`
 (MSVC stays on C17). Presets: `cmake --preset release`,
 `cmake --preset c23`, `cmake --preset sanitizers`.
 
+## Corrections in 0.3.13
+
+Self-merge returns false. A failed k-way allocation preserves all list
+contents. Resolve node pointers again after a merge attempt because
+arena storage may move. Windows parallel sort waits for every worker
+that started, including after a partial launch failure.
+
 ## Benchmarks
+
+The tables below are historical. The current benchmark calls the lazy
+arena row `push_front_lazy_arena`. Search rows report total time for
+100 probes per physical position or miss, using identical keys for both
+APIs after reversal. Slot zero is the logical tail. Skewed tests report
+1000 items and exclude diagnostic output. Do not compare old search
+timings directly with these rows.
 
 Median of 5 interleaved runs, 100000 elements, milliseconds.
 WSL/Windows timings are noisy; differences under ~10% are not conclusive.
@@ -136,8 +150,8 @@ All three compilers in C17 mode. MSVC `/O2 /arch:AVX2 /fp:fast /GL
 
 `utlist_sort` is a merge sort over malloc'd nodes; `sort_radix` and the
 adaptive `sort_ai` (which selects radix for large random data) are
-roughly 4x faster at 100000 elements. `push_front_arena` beats both
-malloc push and `utlist_prepend`. For nearly sorted data the natural
+roughly 4x faster at 100000 elements. Preallocation and lazy allocation use the same arena design. The old
+malloc label is misleading. For nearly sorted data the natural
 run sort beats plain merge sort. Classic skewed find is ~100x slower
 than learned AI access on a hot-set workload; on uniform access the
 adaptive layer gives no benefit and costs a frequency increment.

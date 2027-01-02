@@ -25,6 +25,7 @@
 static bool arena_reserve(lists_arena_t *a, size_t capacity) {
   if (capacity <= a->capacity) return true;
   if (capacity > LISTS_NIL) capacity = LISTS_NIL;
+  if (capacity > SIZE_MAX / sizeof(*a->nodes)) return false;
   lists_node_t *nodes =
       (lists_node_t *)realloc(a->nodes, capacity * sizeof(*nodes));
   if (!nodes) return false;
@@ -245,6 +246,7 @@ bool lists_has_cycle(const lists_t *list) {
 }
 
 bool lists_merge(lists_t *dst, lists_t *src) {
+  if (!dst || !src || dst == src) return false;
   if (!src->size) return true;
   if (dst->arena && dst->arena == src->arena) {
     /* same arena: O(1) offset splice */
@@ -472,9 +474,34 @@ static void heap_sift_down(const lists_node_t *nodes, heap_entry_t *h,
   }
 }
 bool lists_merge_k(lists_t *dst, lists_t *lists[], size_t k) {
-  if (!dst || dst->size || k == 0) return false;
+  if (!dst || dst->size || !lists || !k || k > SIZE_MAX / sizeof(heap_entry_t))
+    return false;
+  /* Reserve all copy slots before transferring ownership or changing links.
+   * The first nonempty input supplies the arena for a lazy destination. */
+  lists_arena_t *target = dst->arena;
+  size_t copies = 0;
+  for (size_t i = 0; i < k; ++i) {
+    const lists_t *src = lists[i];
+    if (!src || src == dst) return false;
+    if (!src->size) continue;
+    if (!target) target = src->arena;
+    if (src->arena != target) {
+      if (src->size > LISTS_NIL - copies) return false;
+      copies += src->size;
+    }
+  }
   heap_entry_t *heap = (heap_entry_t *)malloc(k * sizeof(*heap));
   if (!heap) return false;
+  if (copies) {
+    for (lists_offset_t slot = target->free_head;
+         copies && slot != LISTS_NIL; slot = target->nodes[slot].next)
+      --copies;
+    if (copies > LISTS_NIL - target->used ||
+        !arena_reserve(target, target->used + copies)) {
+      free(heap);
+      return false;
+    }
+  }
   size_t hn = 0;
   /* Offsets are arena-local: adopt the first source arena when dst has
    * none. Sources in another arena are copied value by value into a

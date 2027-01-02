@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(lists VERSION 0.3.12 LANGUAGES C CXX)
+project(lists VERSION 0.3.13 LANGUAGES C CXX)
 # C17 is the baseline; C23 is optional where the compiler allows it:
 #   cmake -DLISTS_C_STANDARD=23
 set(LISTS_C_STANDARD 17 CACHE STRING "C standard: 17 (baseline) or 23 (optional)")
@@ -106,11 +106,15 @@ endfunction()
   add_lists_test(test_sort_radix)
   add_lists_test(test_sort_insertion)
   add_lists_test(test_merge_k)
+  add_lists_test(test_merge_failure)
   add_lists_test(test_arena_contains)
   add_lists_test(test_skip)
   add_lists_test(test_ai)
   if(LISTS_ENABLE_THREADS)
     add_lists_test(test_threads)
+    if(WIN32)
+      add_lists_test(test_win_workers)
+    endif()
   endif()
   add_lists_test(test_strings_million)
   # million-string test runs 100000 in CI, 1000000 by default standalone
